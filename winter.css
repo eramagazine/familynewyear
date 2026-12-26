@@ -66,3 +66,17 @@ main{min-height:100svh;display:grid;align-content:center}
 .games-page main{padding-top:74px}
 @media(max-height:520px){.team h1{top:73%;font-size:6svh}#yard{gap:3svh}}
 .team #yard{overflow:clip}.team .slots i{background:#c9d9e7}
+.home .land h1{
+ left:50%;transform:translate(-50%,-50%);width:max-content;
+ font-size:min(4vw,5.4svh);letter-spacing:.04em;
+ padding:.23em 1em;color:#fffdf1;background:linear-gradient(165deg,#234d78,#0d305c 70%);
+ border:.055em solid #fdfcf0;outline:1px solid #14243b;border-radius:.2em;
+ box-shadow:inset 0 0 0 .094em #173c66,inset 0 0 0 .133em #fffdf1,0 .09em #0d233d,0 .17em .24em #36160ca6;
+ text-shadow:0 1px 1px #061832
+}
+.home .land h1:before,.home .land h1:after{
+ content:"";position:absolute;top:45%;width:.16em;height:.16em;border-radius:50%;
+ background:linear-gradient(135deg,#fff,#aaa 45%,#555 49%,#eee 60%);box-shadow:0 1px 2px #00132b
+}
+.home .land h1:before{left:.43em}.home .land h1:after{right:.43em}
+@media(max-aspect-ratio:4/5){.home .land h1{font-size:6.7vw}}

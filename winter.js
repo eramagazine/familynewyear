@@ -1,4 +1,4 @@
-(()=>{
+function winter(signal){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const rand=Math.random,tau=Math.PI*2
 function setup(el,w,h,d=1){
@@ -73,8 +73,10 @@ let snow=Array.from({length:160},()=>[rand(),rand(),rand()*2.2+.65,rand()*tau])
 let ctx
 function resize(){landscape();ctx=setup($('#flakes'),innerWidth,innerHeight,1.5)}
 resize();let timer
-addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(resize,120)})
+addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(resize,120)},{signal})
+signal.addEventListener('abort',()=>clearTimeout(timer))
 function animate(t){
+ if(signal.aborted)return
  let w=innerWidth,h=innerHeight,c=ctx
  c.clearRect(0,0,w,h)
  let offset=Math.min(scrollY,h*.65)*.96;$("#green").style.transform="translateY("+offset+"px)"; if(scrollY<h*1.6) {
@@ -86,24 +88,64 @@ function animate(t){
  }
  if(!reduced)requestAnimationFrame(animate)
 }
-animate(0);if(reduced)addEventListener('scroll',()=>animate(0))
+animate(0);if(reduced)addEventListener('scroll',()=>animate(0),{signal})
 for(let el of document.querySelectorAll('.man')){
  let red=el.classList.contains('right')?'#317367':'#bb3025'
  el.innerHTML='<svg viewBox="0 0 200 275" aria-hidden="true"><ellipse cx="100" cy="263" rx="92" ry="10" fill="#72859e55"/><g fill="#c6d6e8"><path d="M66 158L14 113M27 124L26 104M133 158L190 107M174 122L194 120" stroke="#573827" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="201" r="65"/><circle cx="100" cy="133" r="48"/><circle cx="100" cy="65" r="37"/><g fill="#fffdf3"><circle cx="105" cy="197" r="60"/><circle cx="104" cy="129" r="44"/><circle cx="103" cy="63" r="34"/></g><path fill="'+red+'" d="M62 88Q99 101 139 87L143 103Q110 118 63 105L49 153L30 145L55 96Z"/><path fill="'+red+'" d="M60 57Q47 11 96 10Q132 8 139 41Z"/><path stroke="#fdf5db" stroke-width="13" stroke-linecap="round" d="M60 57L140 41"/><circle fill="#fff9ef" cx="81" cy="10" r="13"/><g fill="#202c39"><circle cx="96" cy="65" r="4"/><circle cx="121" cy="61" r="4"/><circle cx="105" cy="128" r="5"/><circle cx="105" cy="151" r="5"/><circle cx="105" cy="190" r="6"/></g><path d="M102 80Q112 89 122 78" stroke="#402728" stroke-width="3" fill="none"/><path d="M109 65L149 69L109 76Z" fill="#ed8024"/><circle cx="84" cy="76" r="7" fill="#f3b3a5"/></g><path class="mound" fill="#fffdf3" d="M5 263Q9 239 41 240Q85 175 133 232Q176 220 195 262Q100 278 5 263"/></svg>'
+ if(fallen.has(el.className))el.classList.add("down")
  let last=-1000
- el.onclick=()=>{let t=performance.now();if(t-last<480)el.classList.add('down');last=t}
+ el.onclick=()=>{let t=performance.now();if(t-last<480){fallen.add(el.className);el.classList.add('down')};last=t}
 }
 
 if($('#door')){
- $('#door').onclick=()=>{
-  $('#door').classList.add('open')
-  setTimeout(()=>document.body.classList.add('leaving'),reduced?0:250)
-  setTimeout(()=>location.assign('team.html'),reduced?0:780)
+ const door=$('#door')
+ door.onclick=()=>{
+  if(door.classList.contains('open'))return
+  door.classList.add('open')
+  setTimeout(()=>{if(!signal.aborted)document.body.classList.add('leaving')},reduced?0:250)
+  setTimeout(()=>{if(!signal.aborted)navigate('team.html')},reduced?0:780)
  }
- addEventListener('pageshow',()=>{
-  document.body.classList.remove('leaving')
-  $('#door').classList.remove('open')
- })
 }
-if($('#play'))$('#play').onclick=()=>location.assign('games.html')
-})()
+if($('#play'))$('#play').onclick=()=>navigate('games.html')
+}
+
+const fallen=new Set()
+let active,revision=0
+function mount(){
+ active?.abort()
+ active=new AbortController()
+ if($('.cards'))renderGames()
+ else winter(active.signal)
+ const back=$('.tools a')
+ if(back)back.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  if(history.state?.from===back.pathname)history.back()
+  else navigate(back.href)
+ }
+}
+async function navigate(path,pop=false){
+ const id=++revision,url=new URL(path,location.href)
+ try{
+  const response=await fetch(url,{cache:'no-cache'})
+  if(!response.ok)throw Error()
+  const page=new DOMParser().parseFromString(await response.text(),'text/html')
+  if(id!==revision)return
+  const scene=page.querySelector('#scene')
+  if(!scene)throw Error()
+  if(box.open)box.close()
+  if(!pop)history.pushState({from:location.pathname},'',url)
+  document.title=page.title
+  document.body.className=page.body.className
+  $('.tools a')?.remove()
+  const back=page.querySelector('.tools a')
+  if(back)$('#music').after(back)
+  $('#scene').replaceWith(scene)
+  scrollTo(0,0)
+  mount()
+ }catch{
+  if(id===revision)location.assign(url)
+ }
+}
+addEventListener('popstate',()=>navigate(location.href,true))
+mount()
