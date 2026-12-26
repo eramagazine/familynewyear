@@ -94,6 +94,6 @@ for(let el of document.querySelectorAll('.man')){
  el.onclick=()=>{let t=performance.now();if(t-last<480)el.classList.add('down');last=t}
 }
 const slide=el=>el.scrollIntoView({behavior:reduced?'instant':'smooth'})
-$('#door').onclick=()=>{$('#door').classList.add('open');setTimeout(()=>$('#yard').scrollIntoView({block:'end',behavior:reduced?'instant':'smooth'}),reduced?0:340);setTimeout(()=>$('#door').classList.remove('open'),1500)}
+$('#door').onclick=()=>{$('#yard').hidden=false;$('main').hidden=false;$('#door').classList.add('open');setTimeout(()=>$('#yard').scrollIntoView({block:'end',behavior:reduced?'instant':'smooth'}),reduced?0:340);setTimeout(()=>$('#door').classList.remove('open'),1500)}
 $('#play').onclick=()=>slide($('main'))
 })()

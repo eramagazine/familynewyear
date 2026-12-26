@@ -6,19 +6,19 @@ dialog{border:none;background:#fffaf0;color:inherit;border-radius:24px;padding:2
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="winter.css">
-<button id="score" onclick="scores()">Счёт игры</button><div id=msg></div>
+<button id="music" aria-label="Включить музыку"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/><path class="cross" d="M16 10L21 15M21 10L16 15"/></svg></button><button id="score" onclick="scores()">Счёт игры</button><div id=msg></div>
 <div class="land"><canvas id="trees"></canvas><div class="house">
 <h1>ДОМ ЖУЛИНСКИХ</h1>
 <button id="door" aria-label="Открыть дверь"><span class="leaf"><canvas id="wreath"></canvas><i></i></span><span class="lamp"></span><span class="lamp"></span></button>
 <div class="stairs"><i></i><i></i><i></i><i></i></div></div>
 <canvas id="green"></canvas>
 <button class="man" aria-label="Снеговик слева, нажмите дважды"></button><button class="man right" aria-label="Снеговик справа, нажмите дважды"></button></div>
-<div id="yard"><div class="slots" aria-label="8 мест для героев"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="play">Играть</button></div>
+<div id="yard" hidden><div class="slots" aria-label="8 мест для героев"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="play">Играть</button></div>
 <div class="grain"></div><canvas id="flakes"></canvas>
-<main><h2 class=games>Во что сыграем?</h2><div class=cards></div></main><dialog id=box></dialog>
+<main hidden><h2 class=games>Во что сыграем?</h2><div class=cards></div></main><dialog id=box></dialog>
 <script>
 const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Кто ты?'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button>');render()}
+function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button><button onclick="soundtrack.settings()">Музыка</button>');render()}
 let state,rev=-1,busy=false
 const player=name=>({name,s:[0,0,0,0],f:['','','']})
 const init={rev:0,people:'Бабушка Наташа|Дедушка Саша|Мама Наталья|Наташа|Папа Антон|Я|Маша|Света|Юля|Аня'.split('|').map(player),used:[],current:null}
@@ -87,8 +87,8 @@ let phrases=['Дед Мороз застрял в бане','Ёлка украш
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
 $('.cards').innerHTML=games.map((g,i)=>'<button onclick="start('+i+')">'+g+'</button>').join('')
 let task,target,phrase,turn=0
-box.onclose=()=>turn++
-function start(i){if(!state)return sync();turn++;if(i===2)return facts();show(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+box.onclose=()=>{turn++;soundtrack.game(false)}
+function start(i){if(!state)return sync();soundtrack.game(true);turn++;if(i===2)return facts();show(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
 function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('.primary').disabled=true;setTimeout(()=>{if(turn!==id||!box.open)return
 if(k===1)phrase=pick(phrases,phrase)
@@ -102,4 +102,4 @@ async function resetFacts(){if(confirm('Вернуть все факты в иг
 function inputs(i){show('Факты семьи','<select onchange="inputs(+this.value)">'+state.people.map((u,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select><p>Сохраните факты перед сменой игрока.</p>'+state.people[i].f.map((f,j)=>'<textarea maxlength=1500 placeholder="История или факт №'+(j+1)+'">'+esc(f)+'</textarea>').join('')+'<button onclick="facts()">Назад</button><button class=primary onclick="saveFacts('+i+')">Сохранить</button>')}
 async function saveFacts(i){if(await sync({type:'facts',i,f:[...box.querySelectorAll('textarea')].map(e=>e.value.trim())}))facts()}
 sync();setInterval(()=>{if(!box.open&&!document.hidden)sync()},5000)
-</script><script src="winter.js"></script></html>
+</script><script src="music.js"></script><script src="winter.js"></script></html>
