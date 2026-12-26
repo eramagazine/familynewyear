@@ -1,105 +1,10 @@
 <!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Дом Жулинских</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#faf5e9;color:#163f34;font:16px Arial,sans-serif}main{max-width:1020px;margin:auto;padding:0 24px 70px}header{text-align:center;position:relative;padding:83px 0 42px;overflow:hidden}header svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}h1{font-size:clamp(36px,5.4vw,82px);letter-spacing:-.06em;line-height:1;margin:0;color:#ba352d}h2{font-size:30px;letter-spacing:-1.3px;margin:0}button,input,textarea,select{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;font-weight:bold;padding:10px;border-radius:12px}button:hover{filter:brightness(.93);background-color:#153e3210}button:active{transform:scale(.97)}.line,.row,.step{display:flex;align-items:center;justify-content:space-between;gap:8px}.line{margin:10px 0 16px}.line button{font-size:14px;border:1px solid #d5d5bf;border-radius:30px;padding:10px 16px}.board{display:grid;grid-template-columns:1fr 1fr;gap:0 34px;border:1px solid #e6decb;border-radius:24px;padding:5px 25px;background:#fffdf7;box-shadow:0 5px #ede6d6}.row{padding:12px 0;border-bottom:1px solid #eee8db;font-weight:bold;font-size:18px}.row:last-child{border:0}.row span{flex:1;overflow-wrap:anywhere}.face{display:grid;place-items:center;background:#f9e3ca;width:42px;height:42px;border-radius:50%;font-size:25px;margin-right:5px;flex-shrink:0}.step button{width:35px;height:35px;padding:0;border-radius:50%;background:#eef1e8;font-size:22px;font-weight:400}.step button:last-child,.primary{background:#175740;color:white}.step strong{min-width:34px;text-align:center;font-size:23px}.games{margin:42px 0 18px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards button{position:relative;overflow:hidden;text-align:left;background:#176047;color:#fff9e9;font-size:25px;letter-spacing:-.7px;padding:22px;border-radius:22px;min-height:195px}.cards button:nth-child(2){background:#b93329}.cards button:last-child{background:#f5cc72;color:#422c1f}.cards b{display:block;font-size:66px;transform:rotate(-12deg);width:90px;margin:0 0 18px}.cards i{position:absolute;right:20px;top:20px;font-style:normal;border:1px solid;border-radius:50%;width:36px;text-align:center;line-height:34px}.cards button:before{content:'✦   ·    ✧';white-space:pre;position:absolute;left:40%;top:32%;opacity:.6}
-dialog{border:none;background:#fffaf0;color:inherit;border-radius:24px;padding:26px;width:min(94%,860px);max-height:90dvh;text-align:center}dialog::backdrop{background:#092b26a8}dialog h2{padding:6px 26px 15px}.close{position:absolute;right:8px;top:7px;font-size:24px}.primary{padding:14px 20px;margin:10px auto}input,textarea,select{width:100%;padding:10px;border:1px solid #ccc9b8;border-radius:10px;background:white;margin:4px 0}textarea{height:80px}table{width:100%;font-size:14px;border-collapse:collapse}td,th{padding:9px 2px;border-bottom:1px solid #ddd}td:first-child{text-align:left;overflow-wrap:anywhere;max-width:110px}td button{padding:7px;background:#e6efdf}article{font-size:25px;font-weight:bold;margin:20px auto;overflow-wrap:anywhere}.wheel{margin:22px auto;width:158px;height:158px;border-radius:50%;background:repeating-conic-gradient(#bd362e 0 30deg,#ffdf94 30deg 60deg,#196049 60deg 90deg);display:grid;place-items:center;box-shadow:0 0 0 5px #efc66c}.wheel:after{content:'?';font:bold 40px Arial;background:#fffaf0;border-radius:50%;width:65px;line-height:65px}.spin{animation:roll 1s ease-out forwards}@keyframes roll{to{transform:rotate(1095deg)}}@keyframes glow{to{opacity:.5}}#msg{color:#ad3028;text-align:center}small{font-size:13px}
-@media(max-width:740px){main{padding:0 14px 40px}.board,.cards{grid-template-columns:1fr}.board{padding:0 13px}.board section+section{border-top:1px solid #eee8db}.row{font-size:16px;padding:8px 0}.face{width:34px;height:34px;font-size:20px}.step{gap:3px}h2{font-size:24px}.line button{padding:9px;font-size:13px}header{padding:68px 0 22px}header svg{width:160%;left:-30%;height:83%}h1{max-width:300px;margin:auto;font-size:43px}.cards button{min-height:130px;font-size:21px}.cards b{font-size:48px;margin:0 0 8px}dialog{padding:23px 12px}table{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-<link rel="stylesheet" href="winter.css">
-<button id="music" aria-label="Включить музыку"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/><path class="cross" d="M16 10L21 15M21 10L16 15"/></svg></button><button id="score" onclick="scores()">Счёт игры</button><div id=msg></div>
+<link rel="stylesheet" href="winter.css?v=pages1"><body class="home">
+<div class="tools"><button id="music" aria-label="Включить музыку"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/><path class="cross" d="M16 10L21 15M21 10L16 15"/></svg></button><button id="score" onclick="scores()">Счёт игры</button></div><div id=msg></div>
 <div class="land"><canvas id="trees"></canvas><div class="house">
 <h1>ДОМ ЖУЛИНСКИХ</h1>
 <button id="door" aria-label="Открыть дверь"><span class="leaf"><canvas id="wreath"></canvas><i></i></span><span class="lamp"></span><span class="lamp"></span></button>
 <div class="stairs"><i></i><i></i><i></i><i></i></div></div>
 <canvas id="green"></canvas>
-<button class="man" aria-label="Снеговик слева, нажмите дважды"></button><button class="man right" aria-label="Снеговик справа, нажмите дважды"></button></div>
-<div id="yard" hidden><div class="slots" aria-label="8 мест для героев"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="play">Играть</button></div>
-<div class="grain"></div><canvas id="flakes"></canvas>
-<main hidden><h2 class=games>Во что сыграем?</h2><div class=cards></div></main><dialog id=box></dialog>
-<script>
-const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Кто ты?'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button><button onclick="soundtrack.settings()">Музыка</button>');render()}
-let state,rev=-1,busy=false
-const player=name=>({name,s:[0,0,0,0],f:['','','']})
-const init={rev:0,people:'Бабушка Наташа|Дедушка Саша|Мама Наталья|Наташа|Папа Антон|Я|Маша|Света|Юля|Аня'.split('|').map(player),used:[],current:null}
-
-const key='family-new-year-v1:'+location.pathname.replace(/index[.]html$/,'')
-function sync(op){
-try{
-let s=JSON.parse(localStorage.getItem(key)||JSON.stringify(init))
-if(op&&rev!==s.rev){state=s;rev=s.rev;render();box.close();alert('Счёт изменился в другой вкладке. Повторите действие.');return false}
-if(op){
-let {type,i,k,v,names,f}=op
-let p=s.people,u=p[i],valid=(a,n)=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.length<=n)
-if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<4&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
-else if(type==='names'&&valid(names,32)&&names.length>=p.length&&names.length<=100)names.forEach((name,j)=>{if(p[j])p[j].name=name;else p.push(player(name))})
-else if(type==='remove'&&u&&p.length>1){p.splice(i,1);s.used=[];s.current=null}
-else if(type==='facts'&&u&&valid(f,1500)&&f.length===3){f.forEach((x,j)=>{if(x!==u.f[j]){s.used=s.used.filter(a=>a!==3*i+j);if(s.current?.id===3*i+j)s.current=null}});u.f=f}
-else if(type==='reset'){s.used=[];s.current=null}
-else if(type==='draw'){let a=p.flatMap((u,i)=>u.f.map((text,j)=>({text,i,id:i*3+j}))).filter(x=>x.text&&!s.used.includes(x.id));if(a.length){s.current=a[Math.floor(Math.random()*a.length)];s.used.push(s.current.id)}}
-else throw Error()
-
-s.rev++
-localStorage.setItem(key,JSON.stringify(s))
-}
-if(rev!==s.rev){state=s;rev=s.rev;render()}
-$('#msg').textContent=''
-return true
-}catch{let msg='Не удалось сохранить данные. Разрешите хранение данных в браузере.';$('#msg').textContent=msg;if(op)alert(msg);return false}
-}
-function backup(){
-let a=document.createElement('a')
-a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}))
-a.download='family-new-year.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
-}
-async function restore(file){
-if(!file)return
-try{
-if(file.size>3000000)throw Error()
-let d=JSON.parse(await file.text())
-if(!Array.isArray(d.people)||!d.people.length||d.people.length>100)throw Error()
-let people=d.people.map(({name,s,f})=>{
-if(typeof name!=='string'||name.length>32||!Array.isArray(s)||s.length!==4||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
-return {name,s,f}})
-let ids=people.flatMap(p=>p.f).flatMap((t,i)=>t?[i]:[])
-if(!Array.isArray(d.used)||!d.used.every(i=>ids.includes(i)))throw Error()
-let current=null
-if(d.current){let id=d.current.id,i=Math.floor(id/3);if(!d.used.includes(id))throw Error();current={id,i,text:people[i].f[id%3]}}
-if(!confirm('Заменить текущий счёт, игроков и факты данными из файла?'))return
-localStorage.setItem(key,JSON.stringify({people,used:[...new Set(d.used)],current,rev:rev+1}))
-sync();details()
-}catch{alert('Не удалось загрузить копию. Проверьте файл и настройки браузера.')}
-}
-function transfer(){show('Перенос игры','<p>Игра сохраняется в этом браузере. Чтобы продолжить на другом устройстве, отправьте себе копию и загрузите её там.</p><p>В файле есть все факты и ответы. Храните его у ведущего.</p><button class=primary onclick="backup()">Скачать копию</button><input type=file accept=".json" onchange="restore(this.files[0])"><button onclick="details()">Назад</button>')}
-function render(){
-if(!$('#board'))return;let p=state.people,n=Math.ceil(p.length/2)
-$('#board').innerHTML=[0,n].map(a=>'<section>'+p.slice(a,a+n).map((u,j)=>'<div class=row><span>'+esc(u.name)+'</span><div class=step><button aria-label="Убрать очко" onclick="point('+(a+j)+',0,-1)">−</button><strong>'+u.s.reduce((a,b)=>a+b)+'</strong><button aria-label="Добавить очко" onclick="point('+(a+j)+',0,1)">+</button></div></div>').join('')+'</section>').join('')}
-function show(title,html){box.innerHTML='<button aria-label="Закрыть" class=close onclick="box.close()">×</button><h2>'+title+'</h2>'+html;if(!box.open)box.showModal();box.scrollTop=0}
-function point(i,k,v){return sync({type:'point',i,k,v})}
-function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Кто ты?</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
-function edit(i,k){let u=state.people[i];show(esc(u.name),'<p>'+(games[k-1]||'Общие очки')+'</p><input type=number min=-999 max=999 value="'+u.s[k]+'"><button onclick="details()">Назад</button><button class=primary onclick="savePoint('+i+','+k+')">Сохранить</button>')}
-async function savePoint(i,k){let v=$('input').valueAsNumber;if(!Number.isInteger(v)||Math.abs(v)>999)return alert('Введите целое число от −999 до 999');if(await point(i,k,v-state.people[i].s[k]))details()}
-function family(){show('Игроки',state.people.map((u,i)=>'<div class=line><input maxlength=32 value="'+esc(u.name)+'"><button onclick="removePlayer('+i+')">Удалить</button></div>').join('')+'<input maxlength=32 placeholder="Новый игрок"><button class=primary onclick="saveNames()">Сохранить</button>')}
-async function removePlayer(i){if(state.people.length>1&&confirm('Удалить игрока вместе с его очками и фактами?')&&await sync({type:'remove',i}))family()}
-async function saveNames(){let names=[...box.querySelectorAll('input')].map(e=>e.value.trim());if(!names.at(-1))names.pop();if(names.includes('')||new Set(names).size!==names.length)return alert('Укажите разные имена');if(await sync({type:'names',names}))details()}
-const missions='Добейся, чтобы этот человек произнёс слово «сосулька»|Уговори этого человека показать пингвина|Сделай с этим человеком селфи с серьёзными лицами|Пусть этот человек расскажет о самом странном подарке|Узнай, как этот человек назвал бы северного оленя|Попроси придумать новое имя Деду Морозу|Незаметно вызови этого человека на спор о том, фрукт ли помидор|Сделайте вместе сердечко руками|Добейся, чтобы этот человек подмигнул тебе|Узнай любимый новогодний фильм этого человека|Уговори этого человека сказать тост из трёх слов|Пусть этот человек покажет, как замерзает снеговик|Добейся, чтобы этот человек хлопнул в ладоши|Уговори этого человека поменяться с тобой местами на минуту|Получите вместе воображаемую премию за лучший салат|Пусть этот человек придумает рифму к слову «хлопушка»|Узнай, какой суперсилой этот человек хотел бы обладать|Попроси этого человека оценить ёлку как строгий критик|Уговори этого человека дать тебе пять|Пусть этот человек назовёт три белых предмета|Узнай, что этот человек попросил бы у золотой рыбки|Пусть этот человек нарисует в воздухе звезду|Добейся, чтобы этот человек сказал «С Новым годом!» до полуночи|Вместе изобразите бой курантов|Вызови этого человека на поединок в гляделки|Узнай, с кем этот человек полетел бы на Луну|Попроси этого человека угадать число от одного до десяти|Пусть этот человек вспомнит смешной случай из школы|Уговори этого человека станцевать сидя|Добейся, чтобы этот человек прошептал тебе что-нибудь|Узнай, что этот человек положил бы в капсулу времени|Пусть этот человек придумает рекламу мандарина'.split('|')
-let phrases=['Дед Мороз застрял в бане','Ёлка украшает папу','Снегурочка сушит снежинки феном','Олень везёт такси на санках','Бабушка ловит куранты сачком','Снежинка загорает на пляже','Хоровод вокруг кастрюли оливье','Сугроб проглотил лыжника']
-for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
-$('.cards').innerHTML=games.map((g,i)=>'<button onclick="start('+i+')">'+g+'</button>').join('')
-let task,target,phrase,turn=0
-box.onclose=()=>{turn++;soundtrack.game(false)}
-function start(i){if(!state)return sync();soundtrack.game(true);turn++;if(i===2)return facts();show(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
-function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
-function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('.primary').disabled=true;setTimeout(()=>{if(turn!==id||!box.open)return
-if(k===1)phrase=pick(phrases,phrase)
-if(k===0)task=pick(missions,task)
-if(k===2)target=pick(state.people.map(u=>u.name),target)
-show(games[k===1?1:0],'<article>'+(k===1?phrase:task)+'</article>'+(k===0?'<h3>Кому?</h3><div class=wheel></div><button class=primary onclick="spin(2)">Крутить имена</button>':(k===2?'<h2>Кому — '+esc(target)+'</h2>':'')+'<button class=primary onclick="box.close()">Скрыть</button><button onclick="start('+(k===1?1:0)+')">Ещё раз</button>'))},1050)}
-function facts(reveal=false){let all=state.people.flatMap(u=>u.f.filter(Boolean)),left=all.length-state.used.length,c=state.current
-show('Кто ты?',(c?'<article>'+esc(c.text)+'</article>'+(reveal?'<h2>'+esc(state.people[c.i].name)+'</h2>':'<button onclick="facts(true)">Показать автора</button><br>'):'<p>Прочитайте факт вслух. Каждый записывает на бумаге, о ком идёт речь.</p>')+(left?'<button class=primary onclick="draw()">Вытянуть новый факт</button><p>Осталось '+left+' из '+all.length+'</p>':all.length?'<button onclick="resetFacts()">Начать заново</button>':'')+'<button class="'+(!all.length?'primary':'')+'" onclick="inputs(0)">Факты семьи</button><button onclick="details()">Очки по играм</button>')}
-async function draw(){if(await sync({type:'draw'}))facts()}
-async function resetFacts(){if(confirm('Вернуть все факты в игру?')&&await sync({type:'reset'}))facts()}
-function inputs(i){show('Факты семьи','<select onchange="inputs(+this.value)">'+state.people.map((u,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select><p>Сохраните факты перед сменой игрока.</p>'+state.people[i].f.map((f,j)=>'<textarea maxlength=1500 placeholder="История или факт №'+(j+1)+'">'+esc(f)+'</textarea>').join('')+'<button onclick="facts()">Назад</button><button class=primary onclick="saveFacts('+i+')">Сохранить</button>')}
-async function saveFacts(i){if(await sync({type:'facts',i,f:[...box.querySelectorAll('textarea')].map(e=>e.value.trim())}))facts()}
-sync();setInterval(()=>{if(!box.open&&!document.hidden)sync()},5000)
-</script><script src="music.js"></script><script src="winter.js"></script></html>
+<button class="man" aria-label="Снеговик слева, нажмите дважды"></button><button class="man right" aria-label="Снеговик справа, нажмите дважды"></button></div><div class="grain"></div><canvas id="flakes"></canvas>
+<dialog id=box></dialog><script src="app.js?v=pages1"></script><script src="music.js?v=pages1"></script><script src="winter.js?v=pages1"></script></body></html>

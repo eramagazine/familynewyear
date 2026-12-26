@@ -41,12 +41,12 @@ function pine(c,x,y,a,r){
  dot(c,x,y,r*.54,'#103927')
  for(let j=0;j<7;j++)sprig(c,x,y,a+rand()*tau,r*(.5+rand()*.64))
 }
-let wc=setup($('#wreath'),300,300)
+let wc=setup($('#wreath')||document.createElement('canvas'),300,300)
 for(let a=0;a<tau;a+=.1)pine(wc,150+98*Math.cos(a),150+98*Math.sin(a),a,39)
 for(let a=0;a<tau;a+=.45)decor(wc,150+98*Math.cos(a),150+98*Math.sin(a),11,rand()<.5?'#dc3821':'#f3bf52')
 wc.fillStyle='#c43322';wc.fill(new Path2D('M90 218L210 270V218L90 270Z M150 241L100 295H132L150 257L168 295H200Z'))
 function landscape(){
- let w=innerWidth,h=$('.land').offsetHeight,c=setup($('#trees'),w,h,2)
+ let w=innerWidth,h=innerHeight,c=setup($('#trees')||document.createElement('canvas'),w,h,2)
  for(let i=0;i<130;i++)dot(c,rand()*w,rand()*h*.74,rand()*1.5,'#fff9')
  for(let layer=0;layer<3;layer++)for(let i=0;i<26;i++){
  let x=rand()*w,y=h*(.8+layer*.022),l=h*(.16+rand()*.38)
@@ -93,7 +93,17 @@ for(let el of document.querySelectorAll('.man')){
  let last=-1000
  el.onclick=()=>{let t=performance.now();if(t-last<480)el.classList.add('down');last=t}
 }
-const slide=el=>el.scrollIntoView({behavior:reduced?'instant':'smooth'})
-$('#door').onclick=()=>{$('#yard').hidden=false;$('main').hidden=false;$('#door').classList.add('open');setTimeout(()=>$('#yard').scrollIntoView({block:'end',behavior:reduced?'instant':'smooth'}),reduced?0:340);setTimeout(()=>$('#door').classList.remove('open'),1500)}
-$('#play').onclick=()=>slide($('main'))
+
+if($('#door')){
+ $('#door').onclick=()=>{
+  $('#door').classList.add('open')
+  setTimeout(()=>document.body.classList.add('leaving'),reduced?0:250)
+  setTimeout(()=>location.assign('team.html'),reduced?0:780)
+ }
+ addEventListener('pageshow',()=>{
+  document.body.classList.remove('leaving')
+  $('#door').classList.remove('open')
+ })
+}
+if($('#play'))$('#play').onclick=()=>location.assign('games.html')
 })()
