@@ -55,18 +55,13 @@ main{min-height:100svh;display:grid;align-content:center}
 .tools #score,.tools #music,.tools a{position:static;height:44px;pointer-events:auto;display:grid;place-items:center;padding-block:0}
 .tools a{position:absolute;left:54px;background:#fff9e9;border-radius:24px;padding:0 16px;font-weight:bold;text-decoration:none;color:inherit;box-shadow:0 3px 8px #1114;font-size:14px}
 .home,.team{overflow:hidden}
-.home .land{transition:transform .55s ease-in}
-.home.leaving .land{transform:translateY(-65svh)}
 .team .land{height:35svh;background:#eff5fa}
 .team .house{inset:0 0 4%;border-radius:0 0 24px 24px}
 .team #green{height:120%}
-.team h1{color:#fff3ce;font:normal min(9vw,8svh) Bebas;text-shadow:0 3px #682721;position:absolute;top:65%;left:50%;transform:translate(-50%,-50%);margin:0}
-.team #yard{animation:arrive .5s ease-out}
-@keyframes arrive{from{transform:translateY(14%);opacity:.2}}
 .games-page main{padding-top:74px}
-@media(max-height:520px){.team h1{top:73%;font-size:6svh}#yard{gap:3svh}}
+@media(max-height:520px){#yard{gap:3svh}}
 .team #yard{overflow:clip}.team .slots i{background:#c9d9e7}
-.home .land h1{
+:is(.home,.entering) .land h1{
  left:50%;transform:translate(-50%,-50%);width:max-content;
  font-size:min(4vw,5.4svh);
  padding:.23em 1em;color:#fffdf1;background:linear-gradient(165deg,#234d78,#0d305c 70%);
@@ -74,12 +69,12 @@ main{min-height:100svh;display:grid;align-content:center}
  box-shadow:inset 0 0 0 .094em #173c66,inset 0 0 0 .133em #fffdf1,0 .09em #0d233d,0 .17em .24em #36160ca6;
  text-shadow:0 1px 1px #061832
 }
-.home .land h1:before,.home .land h1:after{
+:is(.home,.entering) .land h1:before,:is(.home,.entering) .land h1:after{
  content:"";position:absolute;top:45%;width:.16em;height:.16em;border-radius:50%;
  background:linear-gradient(135deg,#fff,#aaa 45%,#555 49%,#eee 60%);box-shadow:0 1px 2px #00132b
 }
-.home .land h1:before{left:.43em}.home .land h1:after{right:.43em}
-@media(max-aspect-ratio:4/5){.home .land h1{font-size:6.7vw}}
+:is(.home,.entering) .land h1:before{left:.43em}:is(.home,.entering) .land h1:after{right:.43em}
+@media(max-aspect-ratio:4/5){:is(.home,.entering) .land h1{font-size:6.7vw}}
 .story{max-width:640px;margin:auto}.story article{line-height:1.35;font-size:clamp(18px,3vw,25px)}.story figure{margin:8px auto}.story a{color:inherit}.story #answer{color:#ab3026}
 .skip{position:absolute;z-index:4;bottom:2.5svh;left:50%;transform:translateX(-50%);white-space:nowrap;padding:14px 26px;border-radius:32px;background:#164a3e;color:#fff9e9;font-weight:700;text-decoration:none;box-shadow:0 4px 10px #132f4440}
 .cards a{display:grid;place-items:center;text-decoration:none;font-weight:bold}
@@ -106,3 +101,13 @@ main{min-height:100svh;display:grid;align-content:center}
 #game .story #answer{font-size:clamp(32px,4vw,48px)}
 @media(max-width:740px){#game .story article{margin:14px auto}#game .story .primary{padding:14px 20px}}
 @media(min-width:741px){.games-page main:has(#game[data-game="2"]){padding-block:clamp(112px,16svh,180px) 20px}}
+.land h1 span{display:block;transform:translateY(.105em)}
+.team.entering .land{height:100svh;overflow:hidden}
+.team.entering .land>.house{height:33.6svh;bottom:auto}
+.team.entering #green{height:42%}
+.team.entering #yard{position:absolute;inset:35svh 0 auto;background:#eff5fa}
+.outgoing{position:absolute;inset:0;background:linear-gradient(#101e40,#455782 55%,#c89bad 81%,#bccfe4 81%,#eff5fa)}
+.entering .outgoing .house{inset:0 15% 15%;border-radius:0}
+@media(max-aspect-ratio:4/5){.entering .outgoing .house{inset:0 6% 16%}}
+.team .slots i.filled{background:none;min-width:0}
+.slots img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}

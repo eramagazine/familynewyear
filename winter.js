@@ -101,16 +101,57 @@ for(let el of document.querySelectorAll('.man')){
 
 if($('#door')){
  const door=$('#door')
- door.onclick=()=>{
+ const preload=fetch('team.html?v=slide30',{signal}).then(async r=>{
+  if(!r.ok)return null
+  const page=new DOMParser().parseFromString(await r.text(),'text/html')
+  portraits(page)
+  return page
+ }).catch(()=>null)
+ door.onclick=async()=>{
   if(door.classList.contains('open'))return
   door.classList.add('open')
-  setTimeout(()=>{if(!signal.aborted)document.body.classList.add('leaving')},reduced?0:250)
-  setTimeout(()=>{if(!signal.aborted)navigate('team.html')},reduced?0:780)
+  const [page]=await Promise.all([preload,new Promise(done=>setTimeout(done,reduced?0:280))])
+  if(signal.aborted)return
+  if(!page)return navigate('team.html')
+  const scene=$('#scene'),land=$('.land'),yard=page.querySelector('#yard')
+  const back=page.querySelector('.tools a')
+  history.pushState({from:location.pathname},'','team.html')
+  document.title=page.title
+  $('#music').after(back)
+  bindBack()
+  $('.skip').remove()
+  land.after(yard)
+  $('#play').onclick=()=>navigate('games.html')
+  const wall=page.querySelector('.house')
+  wall.style.backgroundImage=$('.house').style.backgroundImage
+  const outgoing=document.createElement('div')
+  outgoing.className='outgoing'
+  outgoing.inert=true
+  for(const node of [...land.children])if(node.id!=='green')outgoing.append(node)
+  land.prepend(wall,outgoing)
+  document.body.className='team entering'
+  if(!reduced){
+   const timing={duration:780,easing:'cubic-bezier(.42,0,.2,1)',fill:'both'}
+   const move=outgoing.animate([{transform:'translateY(0)'},{transform:'translateY(-65svh)'}],timing)
+   yard.animate([{transform:'translateY(65svh)'},{transform:'translateY(0)'}],timing)
+   outgoing.animate([{opacity:1,offset:0},{opacity:1,offset:.34},{opacity:0}],timing)
+   await move.finished.catch(()=>{})
+  }
+  outgoing.remove()
+  if(!signal.aborted)document.body.classList.remove('entering')
  }
 }
 if($('#play'))$('#play').onclick=()=>navigate('games.html')
 }
 
+function portraits(root){
+ root.querySelectorAll('.slots i').forEach((slot,i)=>{
+  const img=new Image()
+  img.alt='Персонаж '+(i+1)
+  img.onload=()=>{slot.replaceChildren(img);slot.classList.add('filled')}
+  img.src=new URL('characters/'+(i+1)+'.png',location.href).href
+ })
+}
 const fallen=new Set()
 let active,revision=0
 function mount(){
@@ -122,6 +163,7 @@ function mount(){
  if(game)start(Number(game.dataset.game))
  else soundtrack.game(false)
  if($('.cards'))renderGames()
+ portraits(document)
  winter(active.signal)
  for(const link of document.querySelectorAll('.skip,.cards a')){
   link.onclick=e=>{
@@ -130,6 +172,9 @@ function mount(){
    navigate(link.href)
   }
  }
+ bindBack()
+}
+function bindBack(){
  const back=$('.tools a')
  if(back&&$('.cards')&&history.state?.from===new URL('./',location.href).pathname)back.href='./'
  if(back)back.onclick=e=>{
