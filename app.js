@@ -81,40 +81,136 @@ if(k===2)target=pick(state.people.map(u=>u.name),target)
 show(games[k===1?1:0],'<article>'+(k===1?phrase:task)+'</article>'+(k===0?'<h3>Кому?</h3><div class=wheel></div><button class=primary onclick="spin(2)">Крутить имена</button>':(k===2?'<h2>Кому — '+esc(target)+'</h2>':'')+'<button class=primary onclick="box.close()">Скрыть</button><button onclick="start('+(k===1?1:0)+')">Ещё раз</button>'))},1050)}
 sync();setInterval(()=>{if(!box.open&&!document.hidden)sync()},5000)
 
-const deckKey=key+':deck25'
-let deck,session=null
-const fragment=new URLSearchParams(location.hash.slice(1)).get('deck')
-if(fragment){
- history.replaceState(history.state,'',location.pathname+location.search)
-}
-async function unlock(secret){
- if(!secret)return false
- const k=Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
- const aes=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt'])
- const response=await fetch('cards.bin')
- if(!response.ok)throw Error()
- const data=new Uint8Array(await response.arrayBuffer())
- const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},aes,data.slice(12))
- deck=JSON.parse(new TextDecoder().decode(bytes))
- localStorage.setItem(deckKey,secret)
- return true
-}
-const ready=Promise.resolve().then(()=>unlock(fragment||localStorage.getItem(deckKey))).catch(()=>false)
-async function facts(){
- const game=session={remaining:[],card:null,revealed:false}
- if(!deck){
-  show(games[2],'<p>Открываем колоду…</p>')
-  await ready
-  if(!box.open||session!==game)return
- }
- if(!deck){
-  show(games[2],'<p>Откройте ссылку ведущего или введите код колоды.</p><input type=password placeholder="Код колоды"><button class=primary onclick="enterCode()">Открыть</button>')
-  return
- }
- beginDeck()
-}
-function beginDeck(){
- session.remaining=deck.slice()
+let session=null
+const deck=[
+  {
+    "name": "Маша",
+    "text": "До отправления поезда из другого города оставалась всего минута, когда мне удалось в него сесть.",
+    "photo": false
+  },
+  {
+    "name": "Маша",
+    "text": "Ещё в школе у меня был свой маленький бизнес.",
+    "photo": false
+  },
+  {
+    "name": "Маша",
+    "text": "Во время учебной эвакуации один из пожарных выронил на стол тысячу рублей. Коллега предложил разделить деньги пополам. Я отвечаю «Нет» и отдаю купюру уличному музыканту.",
+    "photo": false
+  },
+  {
+    "name": "Наташа",
+    "text": "Однажды мне пришлось провести всю ночь на Московском вокзале.",
+    "photo": false
+  },
+  {
+    "name": "Наташа",
+    "text": "Когда мне удаляли первый молочный зуб, меня держали сразу три врача.",
+    "photo": false
+  },
+  {
+    "name": "Наташа",
+    "text": "В 15 лет мне довелось стрелять из винтовки прямо на школьном уроке.",
+    "photo": false
+  },
+  {
+    "name": "Антон",
+    "text": "Однажды после вечеринки выяснилось, что верхняя одежда на мне чужая.",
+    "photo": false
+  },
+  {
+    "name": "Антон",
+    "text": "Однажды мне довелось провести целую неделю в темноте.",
+    "photo": false
+  },
+  {
+    "name": "Антон",
+    "text": "Однажды мы с Михаилом Боярским ехали вместе.",
+    "photo": true
+  },
+  {
+    "name": "Антон",
+    "text": "На экзамене мне удалось списать по методу Шурика из фильма «Операция „Ы“».",
+    "photo": false
+  },
+  {
+    "name": "Аня",
+    "text": "Мой любимый мультфильм — «Домовёнок Кузя».",
+    "photo": false
+  },
+  {
+    "name": "Аня",
+    "text": "Для школьной поделки моя родственница сорвала цветок с незнакомой могилы, а по дороге домой выбросила его.",
+    "photo": false
+  },
+  {
+    "name": "Аня",
+    "text": "В детстве мне как-то не повезло свалиться в жутко вонючую компостную яму.",
+    "photo": false
+  },
+  {
+    "name": "Юля",
+    "text": "Однажды я сажусь не в тот автобус и чуть не доезжаю до Кронштадта!",
+    "photo": false
+  },
+  {
+    "name": "Юля",
+    "text": "Однажды из-за меня затопило туалет в чужой школе.",
+    "photo": false
+  },
+  {
+    "name": "Юля",
+    "text": "Мне как-то довелось полазить по заброшенному коровнику.",
+    "photo": false
+  },
+  {
+    "name": "Света",
+    "text": "Прыгаю как-то с дерева, а одна из моих вещей остаётся висеть на ветке.",
+    "photo": false
+  },
+  {
+    "name": "Света",
+    "text": "Однажды мне довелось покататься на лошади ночью.",
+    "photo": false
+  },
+  {
+    "name": "Света",
+    "text": "Люблю смотреть биатлон.",
+    "photo": false
+  },
+  {
+    "name": "Бабушка",
+    "text": "Мы втроём пошли за ягодами и заблудились. Четыре часа бродили по густому ельнику и болотам. Тут я командую «За мной!» — и через сорок минут вывожу всех к машине.",
+    "photo": false
+  },
+  {
+    "name": "Бабушка",
+    "text": "Однажды я нахожу на улице красивую сумку и забираю домой. Ребята во дворе начинают обзываться и обвинять меня в воровстве. Через несколько дней я возвращаю сумку на место.",
+    "photo": false
+  },
+  {
+    "name": "Бабушка",
+    "text": "Мы с друзьями нашли деньги и купили на них билеты в кино и целый килограмм шоколада. Кое-кто из нашей компании так объелся, что пришлось ехать в больницу на промывание желудка.",
+    "photo": false
+  },
+  {
+    "name": "Дедушка",
+    "text": "Мне доводилось пробовать медвежатину.",
+    "photo": false
+  },
+  {
+    "name": "Дедушка",
+    "text": "Мне довелось увидеть первых лиц государства своими глазами.",
+    "photo": false
+  },
+  {
+    "name": "Дедушка",
+    "text": "Во время денежной реформы я решаю обменять медные монеты и на все полученные деньги покупаю кучу вкусностей.",
+    "photo": false
+  }
+]
+function facts(){
+ session={remaining:deck.slice(),card:null,revealed:false}
  present()
 }
 function present(){
@@ -141,8 +237,4 @@ function revealName(){
  if(!session?.card||session.revealed)return
  session.revealed=true
  present()
-}
-async function enterCode(){
- try{if(await unlock($('dialog input').value.trim())&&box.open&&session)return beginDeck()}catch{}
- alert('Не удалось открыть колоду. Проверьте код и подключение к интернету.')
 }
