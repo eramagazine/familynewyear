@@ -1,5 +1,5 @@
 
-const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Кто ты?'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Угадай кто'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button>');render()}
 let state,rev=-1,busy=false
 const player=name=>({name,s:[0,0,0,0],f:['','','']})
@@ -31,7 +31,7 @@ return true
 }
 function backup(){
 let a=document.createElement('a')
-a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}))
+a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,guess:round()})],{type:'application/json'}))
 a.download='family-new-year.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 async function restore(file){
@@ -47,8 +47,13 @@ let ids=people.flatMap(p=>p.f).flatMap((t,i)=>t?[i]:[])
 if(!Array.isArray(d.used)||!d.used.every(i=>ids.includes(i)))throw Error()
 let current=null
 if(d.current){let id=d.current.id,i=Math.floor(id/3);if(!d.used.includes(id))throw Error();current={id,i,text:people[i].f[id%3]}}
+if(d.guess){
+ const {order,revealed}=d.guess
+ if(!Array.isArray(order)||typeof revealed!=='boolean'||order.some(i=>!Number.isInteger(i)||i<0||i>=25)||new Set(order).size!==order.length)throw Error()
+}
 if(!confirm('Заменить текущий счёт, игроков и факты данными из файла?'))return
 localStorage.setItem(key,JSON.stringify({people,used:[...new Set(d.used)],current,rev:rev+1}))
+if(d.guess)localStorage.setItem(roundKey,JSON.stringify(d.guess))
 sync();details()
 }catch{alert('Не удалось загрузить копию. Проверьте файл и настройки браузера.')}
 }
@@ -58,7 +63,7 @@ if(!$('#board'))return;let p=state.people,n=Math.ceil(p.length/2)
 $('#board').innerHTML=[0,n].map(a=>'<section>'+p.slice(a,a+n).map((u,j)=>'<div class=row><span>'+esc(u.name)+'</span><div class=step><button aria-label="Убрать очко" onclick="point('+(a+j)+',0,-1)">−</button><strong>'+u.s.reduce((a,b)=>a+b)+'</strong><button aria-label="Добавить очко" onclick="point('+(a+j)+',0,1)">+</button></div></div>').join('')+'</section>').join('')}
 function show(title,html){box.innerHTML='<button aria-label="Закрыть" class=close onclick="box.close()">×</button><h2>'+title+'</h2>'+html;if(!box.open)box.showModal();box.scrollTop=0}
 function point(i,k,v){return sync({type:'point',i,k,v})}
-function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Кто ты?</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
+function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Угадай кто</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
 function edit(i,k){let u=state.people[i];show(esc(u.name),'<p>'+(games[k-1]||'Общие очки')+'</p><input type=number min=-999 max=999 value="'+u.s[k]+'"><button onclick="details()">Назад</button><button class=primary onclick="savePoint('+i+','+k+')">Сохранить</button>')}
 async function savePoint(i,k){let v=$('input').valueAsNumber;if(!Number.isInteger(v)||Math.abs(v)>999)return alert('Введите целое число от −999 до 999');if(await point(i,k,v-state.people[i].s[k]))details()}
 function family(){show('Игроки',state.people.map((u,i)=>'<div class=line><input maxlength=32 value="'+esc(u.name)+'"><button onclick="removePlayer('+i+')">Удалить</button></div>').join('')+'<input maxlength=32 placeholder="Новый игрок"><button class=primary onclick="saveNames()">Сохранить</button>')}
@@ -77,10 +82,74 @@ if(k===1)phrase=pick(phrases,phrase)
 if(k===0)task=pick(missions,task)
 if(k===2)target=pick(state.people.map(u=>u.name),target)
 show(games[k===1?1:0],'<article>'+(k===1?phrase:task)+'</article>'+(k===0?'<h3>Кому?</h3><div class=wheel></div><button class=primary onclick="spin(2)">Крутить имена</button>':(k===2?'<h2>Кому — '+esc(target)+'</h2>':'')+'<button class=primary onclick="box.close()">Скрыть</button><button onclick="start('+(k===1?1:0)+')">Ещё раз</button>'))},1050)}
-function facts(reveal=false){let all=state.people.flatMap(u=>u.f.filter(Boolean)),left=all.length-state.used.length,c=state.current
-show('Кто ты?',(c?'<article>'+esc(c.text)+'</article>'+(reveal?'<h2>'+esc(state.people[c.i].name)+'</h2>':'<button onclick="facts(true)">Показать автора</button><br>'):'<p>Прочитайте факт вслух. Каждый записывает на бумаге, о ком идёт речь.</p>')+(left?'<button class=primary onclick="draw()">Вытянуть новый факт</button><p>Осталось '+left+' из '+all.length+'</p>':all.length?'<button onclick="resetFacts()">Начать заново</button>':'')+'<button class="'+(!all.length?'primary':'')+'" onclick="inputs(0)">Факты семьи</button><button onclick="details()">Очки по играм</button>')}
-async function draw(){if(await sync({type:'draw'}))facts()}
-async function resetFacts(){if(confirm('Вернуть все факты в игру?')&&await sync({type:'reset'}))facts()}
-function inputs(i){show('Факты семьи','<select onchange="inputs(+this.value)">'+state.people.map((u,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select><p>Сохраните факты перед сменой игрока.</p>'+state.people[i].f.map((f,j)=>'<textarea maxlength=1500 placeholder="История или факт №'+(j+1)+'">'+esc(f)+'</textarea>').join('')+'<button onclick="facts()">Назад</button><button class=primary onclick="saveFacts('+i+')">Сохранить</button>')}
-async function saveFacts(i){if(await sync({type:'facts',i,f:[...box.querySelectorAll('textarea')].map(e=>e.value.trim())}))facts()}
 sync();setInterval(()=>{if(!box.open&&!document.hidden)sync()},5000)
+
+const deckKey=key+':deck25',roundKey=deckKey+':round'
+let deck,loading=false
+const fragment=new URLSearchParams(location.hash.slice(1)).get('deck')
+if(fragment){
+ history.replaceState(history.state,'',location.pathname+location.search)
+}
+async function unlock(secret){
+ if(!secret)return false
+ const k=Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
+ const aes=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt'])
+ const response=await fetch('cards.bin')
+ if(!response.ok)throw Error()
+ const data=new Uint8Array(await response.arrayBuffer())
+ const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},aes,data.slice(12))
+ deck=JSON.parse(new TextDecoder().decode(bytes))
+ localStorage.setItem(deckKey,secret)
+ return true
+}
+const ready=Promise.resolve().then(()=>unlock(fragment||localStorage.getItem(deckKey))).catch(()=>false)
+function round(){
+ return JSON.parse(localStorage.getItem(roundKey)||'{"order":[],"revealed":false}')
+}
+async function facts(){
+ if(loading)return
+ loading=true
+ show(games[2],'<p>Открываем колоду…</p>')
+ await ready
+ loading=false
+ if(!box.open)return
+ if(!deck){
+  show(games[2],'<p>Откройте ссылку ведущего или введите код колоды.</p><input type=password placeholder="Код колоды"><button class=primary onclick="enterCode()">Открыть</button>')
+  return
+ }
+ present()
+}
+function present(){
+ const {order,revealed}=round(),n=order.length,c=deck[order.at(-1)]
+ const photo=c?.photo?'<figure><img src="boyarsky.jpg" alt="Михаил Боярский" style="width:145px;border-radius:10px"><figcaption><small><a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/File:Михаил_Боярский_2017.jpg">Пресс-служба Президента РФ, 2017</a> · <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>':''
+ const content=c?'<small>Карточка '+n+' из '+deck.length+'</small><article>'+esc(c.text)+'</article>'+photo+(revealed?'<h2 id="answer">'+esc(c.name)+'</h2>':''):'<p>Запишите свои догадки на бумаге, затем откройте имя.</p>'
+ let action
+ if(c&&!revealed)action='<button class="primary" id="reveal" onclick="advance('+n+',false)">Покажи имя</button>'
+ else if(n===deck.length)action='<p>Все карточки разыграны!</p><button onclick="restartDeck()">Начать заново</button>'
+ else action='<button class="primary" id="draw" onclick="advance('+n+','+revealed+')">'+(c?'Следующая карточка':'Вытянуть карточку')+'</button>'
+ show(games[2],'<div class="story">'+content+action+'</div><button onclick="details()">Очки по играм</button>')
+}
+function advance(count,shown){
+ const r=round()
+ if(r.order.length!==count||shown!==r.revealed)return present()
+ if(count&&!shown)r.revealed=true
+ else{
+  const left=deck.map((_,i)=>i).filter(i=>!r.order.includes(i))
+  if(!left.length)return
+  r.order.push(left[Math.floor(Math.random()*left.length)])
+  r.revealed=false
+ }
+ localStorage.setItem(roundKey,JSON.stringify(r))
+ present()
+}
+function restartDeck(){
+ if(confirm('Перемешать все истории и начать новую игру? Очки сохранятся.')){
+  localStorage.removeItem(roundKey)
+  present()
+ }
+}
+
+async function enterCode(){
+ try{if(await unlock($('dialog input').value.trim()))return present()}catch{}
+ alert('Не удалось открыть колоду. Проверьте код и подключение к интернету.')
+}
