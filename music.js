@@ -1,7 +1,7 @@
 const soundtrack=(()=>{
  const button=$('#music'), audio=new Audio(), pref=key+':mute'
  const originals=Array.from({length:5},(_,i)=>'music/'+i+'.mp3')
- let enabled=true,playingGame=false,tracks=[],index=0
+ let enabled=true,playingGame=!!$('#game'),tracks=[],index=0
  try{enabled=localStorage.getItem(pref)!=='1'}catch{}
  audio.volume=.38
  function icon(){

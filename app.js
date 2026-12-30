@@ -68,17 +68,23 @@ async function saveNames(){let names=[...box.querySelectorAll('input')].map(e=>e
 const missions='Добейся, чтобы этот человек произнёс слово «сосулька»|Уговори этого человека показать пингвина|Сделай с этим человеком селфи с серьёзными лицами|Пусть этот человек расскажет о самом странном подарке|Узнай, как этот человек назвал бы северного оленя|Попроси придумать новое имя Деду Морозу|Незаметно вызови этого человека на спор о том, фрукт ли помидор|Сделайте вместе сердечко руками|Добейся, чтобы этот человек подмигнул тебе|Узнай любимый новогодний фильм этого человека|Уговори этого человека сказать тост из трёх слов|Пусть этот человек покажет, как замерзает снеговик|Добейся, чтобы этот человек хлопнул в ладоши|Уговори этого человека поменяться с тобой местами на минуту|Получите вместе воображаемую премию за лучший салат|Пусть этот человек придумает рифму к слову «хлопушка»|Узнай, какой суперсилой этот человек хотел бы обладать|Попроси этого человека оценить ёлку как строгий критик|Уговори этого человека дать тебе пять|Пусть этот человек назовёт три белых предмета|Узнай, что этот человек попросил бы у золотой рыбки|Пусть этот человек нарисует в воздухе звезду|Добейся, чтобы этот человек сказал «С Новым годом!» до полуночи|Вместе изобразите бой курантов|Вызови этого человека на поединок в гляделки|Узнай, с кем этот человек полетел бы на Луну|Попроси этого человека угадать число от одного до десяти|Пусть этот человек вспомнит смешной случай из школы|Уговори этого человека станцевать сидя|Добейся, чтобы этот человек прошептал тебе что-нибудь|Узнай, что этот человек положил бы в капсулу времени|Пусть этот человек придумает рекламу мандарина'.split('|')
 let phrases=['Дед Мороз застрял в бане','Ёлка украшает папу','Снегурочка сушит снежинки феном','Олень везёт такси на санках','Бабушка ловит куранты сачком','Снежинка загорает на пляже','Хоровод вокруг кастрюли оливье','Сугроб проглотил лыжника']
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
-function renderGames(){ $('.cards').innerHTML=games.map((g,i)=>'<button onclick="start('+i+')">'+g+'</button>').join('')}
+const routes=['agents.html','phone.html','ugaday-kto.html']
+function renderGames(){
+ $('.cards').innerHTML=games.map((g,i)=>'<a href="'+routes[i]+'">'+g+'</a>').join('')
+}
+function gameView(title,content){
+ $('#game').innerHTML='<h2>'+esc(title)+'</h2>'+content
+ scrollTo(0,0)
+}
+function leaveGame(){$('.tools a').click()}
 let task,target,phrase,turn=0
-box.onclose=()=>{if(box.open)return;session=null;turn++;soundtrack.game(false)}
-addEventListener('pagehide',()=>{if(session){session=null;box.close()}})
-function start(i){if(!state&&i!==2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();show(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+function start(i){if(!state&&i!==2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
-function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('.primary').disabled=true;setTimeout(()=>{if(turn!==id||!box.open)return
+function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('#game .primary').disabled=true;setTimeout(()=>{if(turn!==id||!$("#game"))return
 if(k===1)phrase=pick(phrases,phrase)
 if(k===0)task=pick(missions,task)
 if(k===2)target=pick(state.people.map(u=>u.name),target)
-show(games[k===1?1:0],'<article>'+(k===1?phrase:task)+'</article>'+(k===0?'<h3>Кому?</h3><div class=wheel></div><button class=primary onclick="spin(2)">Крутить имена</button>':(k===2?'<h2>Кому — '+esc(target)+'</h2>':'')+'<button class=primary onclick="box.close()">Скрыть</button><button onclick="start('+(k===1?1:0)+')">Ещё раз</button>'))},1050)}
+gameView(games[k===1?1:0],'<article>'+(k===1?phrase:task)+'</article>'+(k===0?'<h3>Кому?</h3><div class=wheel></div><button class=primary onclick="spin(2)">Крутить имена</button>':(k===2?'<h2>Кому — '+esc(target)+'</h2>':'')+'<button class=primary onclick="leaveGame()">Скрыть</button><button onclick="start('+(k===1?1:0)+')">Ещё раз</button>'))},1050)}
 sync();setInterval(()=>{if(!box.open&&!document.hidden)sync()},5000)
 
 let session=null
@@ -220,10 +226,10 @@ function present(){
  const content=c?'<small>Карточка '+n+' из '+deck.length+'</small><article>'+esc(c.text)+'</article>'+photo+(revealed?'<h2 id="answer">'+esc(c.name)+'</h2>':''):''
  let action
  if(c&&!revealed)action='<button class="primary" id="reveal" onclick="revealName()">Узнать имя</button>'
- else if(!remaining.length)action='<p>Все карточки разыграны!</p><button class="primary" onclick="box.close()">Выйти из игры</button>'
+ else if(!remaining.length)action='<p>Все карточки разыграны!</p><button class="primary" onclick="leaveGame()">Выйти из игры</button>'
  else action='<button class="primary" id="draw" onclick="drawFact()">'+(c?'Следующий факт':'Вытянуть карточку')+'</button>'
- show(games[2],'<div class="story">'+content+action+'</div>')
- box.querySelector('.close').setAttribute('aria-label','Выйти из игры')
+ gameView(games[2],'<div class="story">'+content+action+'</div>')
+
 }
 function drawFact(){
  if(!session||session.card&&!session.revealed)return

@@ -1,10 +1,12 @@
 function winter(signal){
+const menu=document.body.classList.contains("games-page")
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const rand=Math.random,tau=Math.PI*2
 function setup(el,w,h,d=1){
  el.width=w*d;el.height=h*d;let c=el.getContext('2d');c.scale(d,d);return c
 }
 function texture(sel,w,h,paint){
+ if(!$(sel))return
  let el=document.createElement('canvas'),c=setup(el,w,h)
  paint(c);$(sel).style.backgroundImage=getComputedStyle($(sel)).backgroundImage.replace(/url\(.*?\)/,'url('+el.toDataURL()+')')
 }
@@ -79,9 +81,9 @@ function animate(t){
  if(signal.aborted)return
  let w=innerWidth,h=innerHeight,c=ctx
  c.clearRect(0,0,w,h)
- let offset=Math.min(scrollY,h*.65)*.96;$("#green").style.transform="translateY("+offset+"px)"; if(scrollY<h*1.6) {
+ let offset=menu?0:Math.min(scrollY,h*.65)*.96;$("#green").style.transform="translateY("+offset+"px)"; if(menu||scrollY<h*1.6) {
  for(let [x,y,r,a] of bulbs){
- y-=scrollY-offset;c.globalAlpha=.72+.28*Math.sin(t*.0025+a)
+ if(!menu)y-=scrollY-offset;c.globalAlpha=.72+.28*Math.sin(t*.0025+a)
  let glow=c.createRadialGradient(x,y,0,x,y,6*r);glow.addColorStop(0,'#ffec93');glow.addColorStop(1,'#ffb32b00');dot(c,x,y,6*r,glow);dot(c,x,y,r,'#fffbdc')
  }
  for(let [x,y,r,a] of snow){c.globalAlpha=(.44+r*.15)*Math.max(0,1-scrollY/h);dot(c,x*w+Math.sin(t*.00065+a)*18,((y*h+t*.011*(1+r))%(h+10))-5,r,'white')}
@@ -114,9 +116,22 @@ let active,revision=0
 function mount(){
  active?.abort()
  active=new AbortController()
+ turn++
+ session=null
+ const game=$('#game')
+ if(game)start(Number(game.dataset.game))
+ else soundtrack.game(false)
  if($('.cards'))renderGames()
- else winter(active.signal)
+ winter(active.signal)
+ for(const link of document.querySelectorAll('.skip,.cards a')){
+  link.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   navigate(link.href)
+  }
+ }
  const back=$('.tools a')
+ if(back&&$('.cards')&&history.state?.from===new URL('./',location.href).pathname)back.href='./'
  if(back)back.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
   e.preventDefault()
