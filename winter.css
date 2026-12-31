@@ -240,3 +240,5 @@ body:has(#game[data-game="3"]){background:radial-gradient(ellipse at 50% 45%,#24
 .reveal-country figure img{display:block;max-width:100%;height:clamp(155px,32svh,365px);margin:auto;object-fit:contain;border-radius:12px}
 .reveal-country figcaption{font-size:13px;margin:8px auto;line-height:1.4}
 .reveal-country a{color:inherit}
+#game .tradition{max-width:620px;margin:0 auto 16px;font-size:clamp(17px,1.7vw,22px);line-height:1.35;text-wrap:pretty}
+@media(max-height:850px){.reveal-country figure img{height:clamp(140px,26svh,220px)}}

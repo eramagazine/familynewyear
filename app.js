@@ -446,7 +446,7 @@ async function globeQuiz(){
  }
  let questions,photos
  try{
-  [questions,photos]=await Promise.all(['questions','photos'].map(name=>fetch('globe/'+name+'.json?v=38').then(r=>r.json())))
+  [questions,photos]=await Promise.all(['questions','photos'].map(name=>fetch('globe/'+name+'.json?v=39').then(r=>r.json())))
  }catch{
   if(run===turn)gameView(games[7],'<button class="primary" onclick="start(7)">Загрузить ещё раз</button>')
   return
@@ -470,6 +470,7 @@ async function globeQuiz(){
     <div class="reveal-country" aria-live="polite">
     <p>${right?'Верно!':'Ваш ответ — '+esc(options[i])+'. Правильный ответ'}</p>
     <h3><img src="globe/${pic.flag}.png" alt="">${esc(q.correctAnswer)}</h3>
+    <p class="tradition">${esc(q.explanation)}</p>
     <figure><img src="${image.src}" alt="${esc(pic.caption)}">
     <figcaption>${esc(pic.caption)} · <a target="_blank" rel="noopener" href="${esc(source)}">${esc(author)}</a> · <a target="_blank" rel="noopener" href="${esc(link)}">${esc(license)}</a></figcaption></figure>
     ${last?'<p>Верных ответов — '+score+' из '+order.length+'</p>':''}

@@ -101,7 +101,7 @@ for(let el of document.querySelectorAll('.man')){
 
 if($('#door')){
  const door=$('#door')
- const preload=fetch('team.html?v=globe38',{signal}).then(async r=>{
+ const preload=fetch('team.html?v=globe39',{signal}).then(async r=>{
   if(!r.ok)return null
   const page=new DOMParser().parseFromString(await r.text(),'text/html')
   page.querySelectorAll(".actor img").forEach(img=>{const preload=new Image();preload.src=img.getAttribute("src")})
