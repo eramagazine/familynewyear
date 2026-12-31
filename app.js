@@ -81,9 +81,35 @@ function gameView(title,content){
 function leaveGame(){$('.tools a').click()}
 let task,target,phrase,turn=0
 function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return ceremony();if(i===4)return tongueTwisters();if(i===5)return water();if(i===6)return antiQuiz();if(i===7)return globeQuiz();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+const drawingTimes=[25,15,10,5,5]
+function drawRound(i){
+ const duration=drawingTimes[i],id=++turn
+ const title='Раунд '+(i+1)+' из '+drawingTimes.length
+ gameView(games[1],'<p>'+title+'</p><div style="width:min(48vw,220px);aspect-ratio:1;margin:20px auto;position:relative;display:grid;place-items:center"><svg viewBox="0 0 110 110" style="position:absolute;width:100%;height:100%;inset:0;transform:rotate(-90deg)" fill="none" stroke-width="4"><circle cx="55" cy="55" r="50" stroke="#ffffff30"/><circle id="remainingArc" cx="55" cy="55" r="50" pathLength="1" stroke-dasharray="1" stroke-linecap="round" stroke="#ffdf91"/></svg><strong role="timer" style="font-size:clamp(54px,12vw,92px);color:#ffdf91;font-variant-numeric:tabular-nums">'+duration+'</strong></div><button id="holdDraw" class="primary">Пауза</button>')
+ const clock=$('#game [role=timer]'),arc=$('#remainingArc'),button=$('#holdDraw')
+ let left=duration*1000,deadline=performance.now()+left,frame,paused=false
+ function tick(){
+  if(turn!==id||!clock.isConnected||paused)return
+  left=Math.max(0,deadline-performance.now())
+  clock.textContent=Math.ceil(left/1000)
+  arc.style.strokeDashoffset=1-left/(duration*1000)
+  if(left>0){frame=requestAnimationFrame(tick);return}
+  const last=i===drawingTimes.length-1
+  gameView('Время вышло!',last?'<p>Все пять раундов позади. Покажите рисунки!</p><button class="primary" onclick="start(1)">Новая фраза</button><button onclick="leaveGame()">К играм</button>':'<p>Передайте рисунок следующему игроку.</p><button class="primary" onclick="drawRound('+(i+1)+')">Начать раунд '+(i+2)+' · '+drawingTimes[i+1]+' с</button>')
+ }
+ button.onclick=()=>{
+  if(paused){deadline=performance.now()+left;paused=false;button.textContent='Пауза';tick()}
+  else{left=Math.max(0,deadline-performance.now());paused=true;cancelAnimationFrame(frame);button.textContent='Продолжить'}
+ }
+ tick()
+}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
 function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('#game .primary').disabled=true;setTimeout(()=>{if(turn!==id||!$("#game"))return
-if(k===1)phrase=pick(phrases,phrase)
+if(k===1){
+ phrase=pick(phrases,phrase)
+ gameView(games[1],'<article>'+esc(phrase)+'</article><button class="primary" onclick="drawRound(0)">Скрыть и начать · 25 с</button><button onclick="start(1)">Ещё раз</button>')
+ return
+}
 if(k===0)task=pick(missions,task)
 if(k===2)target=pick(state.people.map(u=>u.name),target)
 gameView(games[k===1?1:0],'<article>'+(k===1?phrase:task)+'</article>'+(k===0?'<h3>Кому?</h3><div class=wheel></div><button class=primary onclick="spin(2)">Крутить имена</button>':(k===2?'<h2>Кому — '+esc(target)+'</h2>':'')+'<button class=primary onclick="leaveGame()">Скрыть</button><button onclick="start('+(k===1?1:0)+')">Ещё раз</button>'))},1050)}
