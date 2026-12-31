@@ -205,12 +205,12 @@ body:has(#game[data-game="3"]){background:radial-gradient(ellipse at 50% 45%,#24
 .dots{gap:6px}.dots i{border-radius:5px;width:7px;height:7px;background:#ffffff59}.dots .here{width:20px;background:#ffe19e}
 @media(max-height:700px){.gold{height:110px}.honour h2{font-size:38px}#game .honour p{font-size:18px}}
 .cast .fairies{left:2%;width:29%}
-.cast .grandpa{left:33%;width:16%}
-.cast .dance{left:50%;width:16%}
+.cast .grandpa{left:50%;width:16%}
+.cast .dance{left:33%;width:16%}
 .cast .skaters{left:69%;width:28%}
 @media(max-aspect-ratio:1/1){
- .cast .grandpa{left:17%;width:32%}
- .cast .dance{left:51%;width:32%}
+ .cast .grandpa{left:51%;width:32%}
+ .cast .dance{left:17%;width:32%}
  .cast .fairies{left:3%;width:45%}
  .cast .skaters{left:51%;width:45%}
 }
@@ -218,3 +218,10 @@ body:has(#game[data-game="3"]){background:radial-gradient(ellipse at 50% 45%,#24
 .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink var(--period) var(--phase) infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
 #game .guess-rules{max-width:640px;margin:0 auto 26px;font-size:clamp(17px,2vw,23px);text-wrap:pretty}#game .guess-rules p{margin:0 0 .85em}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .cast .actor{transition:scale .7s ease-in-out;transform-origin:center 52%}
+ .cast .actor:hover{scale:1.16;z-index:2}
+ .cast .fairies{transform-origin:32% center}
+ .cast .skaters{transform-origin:68% center}
+ .cast .sled:hover{scale:1.1}
+}
