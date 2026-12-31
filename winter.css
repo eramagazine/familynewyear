@@ -187,3 +187,30 @@ main{min-height:100svh;display:grid;align-content:center}
 }
 @media(max-height:510px){#play{bottom:1svh;padding:8px 26px;font-size:14px}.cast{bottom:40px}}
 @media(prefers-reduced-motion:reduce){.sled{left:calc(50% - var(--size)/2)}.ruts{display:none}}
+body:has(#game[data-game="3"]){background:radial-gradient(ellipse at 50% 45%,#24614d,#092e2a 76%)}
+.games-page main:has(.honour){padding:clamp(92px,17svh,200px) 18px 22px}
+#game[data-game="3"]{display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100svh - clamp(92px,17svh,200px) - 22px);color:#fff7dd}
+.honour{margin:auto;max-width:780px;padding:0 0 22px}
+.gold{display:block;height:clamp(105px,24svh,255px);margin:0 auto 12px;filter:drop-shadow(0 8px 8px #001c2088);animation:pin .68s ease-out}
+.unveil{animation:unfold .48s ease-out}
+@keyframes pin{0%{transform:translateY(-28px) rotate(-13deg) scale(.7)}70%{transform:rotate(5deg)}100%{transform:none}}
+@keyframes unfold{from{opacity:0;transform:translateY(12px)}}
+.honour small{text-transform:uppercase;color:#ffdf91;font-size:clamp(13px,1.5vw,19px);font-weight:bold}
+.honour h2{margin:10px auto 16px;font-size:clamp(38px,6.6vw,82px);line-height:1.04}
+.honour b{font-size:1.35em;color:#ffdf91}
+#game .honour p{font-size:clamp(18px,2.1vw,28px);line-height:1.32;margin:9px auto;text-wrap:balance}
+.steps,.dots{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,48px)}
+.steps button{border-radius:50%;width:54px;height:54px;background:#ffe19e;color:#143d30;font-size:28px;padding:0}
+.steps button:disabled{visibility:hidden}
+.dots{gap:6px}.dots i{border-radius:5px;width:7px;height:7px;background:#ffffff59}.dots .here{width:20px;background:#ffe19e}
+@media(max-height:700px){.gold{height:110px}.honour h2{font-size:38px}#game .honour p{font-size:18px}}
+.cast .fairies{left:2%;width:29%}
+.cast .grandpa{left:33%;width:16%}
+.cast .dance{left:50%;width:16%}
+.cast .skaters{left:69%;width:28%}
+@media(max-aspect-ratio:1/1){
+ .cast .grandpa{left:17%;width:32%}
+ .cast .dance{left:51%;width:32%}
+ .cast .fairies{left:3%;width:45%}
+ .cast .skaters{left:51%;width:45%}
+}

@@ -71,7 +71,7 @@ let phrases=['Дед Мороз застрял в бане','Ёлка украш
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
 const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html','anti.html']
 function renderGames(){
- $('.cards').innerHTML=games.map((g,i)=>'<a href="'+routes[i]+'">'+g+'</a>').join('')
+ $('.cards').innerHTML=[3,0,1,2,4,5,6].map(i=>'<a href="'+routes[i]+'">'+games[i]+'</a>').join('')
 }
 function gameView(title,content){
  $('#game').innerHTML='<h2>'+esc(title)+'</h2>'+content
@@ -79,7 +79,7 @@ function gameView(title,content){
 }
 function leaveGame(){$('.tools a').click()}
 let task,target,phrase,turn=0
-function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return newspaper();if(i===4)return tongueTwisters();if(i===5)return water();if(i===6)return antiQuiz();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return ceremony();if(i===4)return tongueTwisters();if(i===5)return water();if(i===6)return antiQuiz();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
 function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('#game .primary').disabled=true;setTimeout(()=>{if(turn!==id||!$("#game"))return
 if(k===1)phrase=pick(phrases,phrase)
@@ -249,17 +249,65 @@ function revealName(){
 const awards=[
  ['Бабушка','За хранение семейных традиций, заботу и создание домашнего уюта.','За кулинарные шедевры, дачные достижения и безграничное терпение.'],
  ['Дедушка','За хозяйственную доблесть и звание мастера на все руки.','За рыболовные достижения и выдающуюся житейскую мудрость.'],
- ['Мама','За неиссякаемую инициативность и самый эффектный угольный загар года.','За организацию семейных мероприятий, энергию и генерацию идей.'],
- ['Папа','За покорение Поднебесной, многочисленные визиты к карелам и готовность прийти на помощь каждому.'],
+ ['Наташа','За неиссякаемую инициативность и самый эффектный угольный загар года.','За организацию семейных мероприятий, энергию и генерацию идей.'],
+ ['Антон','За покорение Поднебесной, многочисленные визиты к карелам и готовность прийти на помощь каждому.'],
  ['Маша','За марафон бессонных ночей, запуск собственного проекта, создание сообщества и покорение музыкальной индустрии.'],
  ['Аня','За самую белоснежную и ровную улыбку года.'],
  ['Юля','За вступление в эпоху шестнадцатилетия и абсолютное чемпионство по экранному времени.'],
  ['Света','За покорение должности главного бухгалтера и освоение псковских земель.'],
  ['Багира','За рекордное потребление запеканки, рыболовные успехи и безграничную преданность мячикам.']
 ]
-function newspaper(){
- const medal='<svg class="medal" viewBox="0 0 48 60" aria-hidden="true"><path fill="currentColor" d="M11 28L4 58L15 51L21 59L26 30L29 59L35 51L46 58L37 28Z"/><circle cx="24" cy="21" r="20" fill="#eaca81" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="21" r="16" stroke="currentColor" fill="none"/><path fill="currentColor" d="M24 8L27 17L37 17L29 23L32 33L24 27L16 33L19 23L11 17L21 17Z"/></svg>'
- $('#game').innerHTML='<div class="paper"><div class="edition"><b>Дом Жулинских</b><span>Новогодний выпуск</span></div><h1>'+games[3]+'</h1><div class="banner">Семейные награды</div><div class="winners">'+awards.map(([name,reason,extra])=>'<section>'+medal+'<h2>'+name+'</h2><p>'+reason+'</p>'+(extra?'<p class="extra">'+extra+'</p>':'')+'</section>').join('')+'</div></div>'
+const emblems=[
+ 'M-23 0L0 -20L23 0M-17 -4V19H17V-4M-6 19V5H6V19',
+ 'M-20 18L6 -8Q3 -23 18 -22L10 -14L16 -8L24 -16Q25 -1 11 -2L-15 23Z',
+ 'M-12 0A12 12 0 1 0 12 0A12 12 0 1 0 -12 0 M0 -25V-19M0 19V25M19 0H25M-19 0H-25M13 13L18 18M-13 13L-18 18M13 -13L18 -18M-13 -13L-18 -18',
+ 'M-21 0A21 21 0 1 0 21 0A21 21 0 1 0 -21 0M9 -10L4 4L-9 10L-4 -4Z',
+ 'M-9 13V-14L16 -20V7M-9 -6L16 -12M-9 13A7 6 0 1 1 -23 13A7 6 0 1 1 -9 13M16 7A7 6 0 1 1 2 7A7 6 0 1 1 16 7',
+ 'M-22 0A22 22 0 1 0 22 0A22 22 0 1 0 -22 0M-11 5Q0 20 11 5M-10 -5Q-7 -10 -4 -5M4 -5Q7 -10 10 -5',
+ 'M-19 17V-5H19V17ZM-19 4Q-14 11 -9 4Q-4 11 1 4Q6 11 11 4Q15 11 19 4M-23 18H23M-10 -5V-15M0 -5V-20M10 -5V-15',
+ 'M-20 -20H20V20H-20ZM-16 -9H16M-16 2H16M-16 12H16M-10 -13V-5M-3 -13V-5M6 -2V6M-7 8V16M0 8V16',
+ 'M-22 0A22 22 0 1 0 22 0A22 22 0 1 0 -22 0M-20 -9Q2 0 -13 17M13 -17Q-2 0 20 9'
+]
+function medal(n){
+ const rays=Array.from({length:36},(_,i)=>'<path d="M0 -52V-48" transform="rotate('+i*10+')"/>').join('')
+ const icon=n?emblems[n-1]:'M0 -25L6 -8L24 -7L10 4L15 22L0 12L-15 22L-10 4L-24 -7L-6 -8Z'
+ return `<svg class="gold" viewBox="-80 -104 160 176" aria-hidden="true">
+ <defs><linearGradient id="metal" x2="100%" y2="80%"><stop stop-color="#b07527"/><stop offset=".35" stop-color="#fff3ac"/><stop offset=".64" stop-color="#dfa641"/><stop offset="1" stop-color="#ffdf85"/></linearGradient></defs>
+ <path fill="#992736" d="M-59 -98H-18L17 -59L0 -42Z"/><path fill="#d84438" d="M59 -98H18L-17 -59L0 -42Z"/>
+ <path stroke="#ffd28b" stroke-width="3" d="M-48 -96L-7 -55M48 -96L7 -55"/>
+ <circle r="11" cy="-56" stroke="url(#metal)" stroke-width="5" fill="none"/>
+ <circle r="57" cy="4" fill="#96581c"/><circle r="57" fill="url(#metal)" stroke="#ffedac" stroke-width="2"/>
+ <g stroke="#97551b" stroke-width="2">${rays}</g>
+ <circle r="43" fill="#164938" stroke="#ad712d" stroke-width="2"/><circle r="38" fill="none" stroke="#efd583"/>
+ <path d="${icon}" stroke="url(#metal)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <path fill="#fff9cf" d="M43 -62Q44 -43 60 -42Q44 -41 43 -23Q42 -41 26 -42Q42 -43 43 -62"/>
+ </svg>`
+}
+function ceremony(){
+ let n=0
+ const root=$('#game')
+ root.innerHTML='<div class="honour" aria-live="polite"></div><nav class="steps"><button aria-label="Предыдущий слайд">←</button><div class="dots"></div><button aria-label="Следующий слайд">→</button></nav>'
+ const [prev,next]=root.querySelectorAll('button')
+ function slide(index){
+  if(index<0)return
+  if(index>awards.length)return leaveGame()
+  n=index
+  const [name,reason,extra]=awards[n-1]||[]
+  const text=n?`<small>Награждается</small><h2>${name}</h2><p>${reason}</p>${extra?'<p>'+extra+'</p>':''}`:'<small>Дом Жулинских</small><h2>Итоги года<br><b>2026</b></h2>'
+  $('.honour').innerHTML='<div class="unveil">'+medal(n)+text+'</div>'
+  prev.disabled=n===0
+  next.setAttribute('aria-label',n===awards.length?'К играм':'Следующий слайд')
+  next.textContent=n===awards.length?'✓':'→'
+  $('.dots').innerHTML=Array.from({length:awards.length+1},(_,i)=>i===n?'<i class="here"></i>':'<i></i>').join('')
+ }
+ prev.onclick=()=>slide(n-1)
+ next.onclick=()=>slide(n+1)
+ document.addEventListener('keydown',e=>{
+  if(box.open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.key==='ArrowRight')slide(n+1)
+  if(e.key==='ArrowLeft')slide(n-1)
+ },{signal:active.signal})
+ slide(0)
 }
 function tongueTwisters(){
  gameView(games[4],'<p>Прочитайте вслух без единой ошибки.</p><ol class="verses"><li>Еду я по выбоинам, из выбоин не выеду я.</li><li>Возле дома холм с кулями, выйду на холм, куль поправлю, куль поправлю, куль возьму.</li><li>Ложечка изгибовыгибистая с подвыподвертом.</li></ol>')
