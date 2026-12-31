@@ -1,20 +1,20 @@
 
-const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Кривой художник','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду','Антивикторина'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Кривой художник','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду','Антивикторина','Новогодний глобус'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button>');render()}
 let state,rev=-1,busy=false
-const player=name=>({name,s:[0,0,0,0,0,0,0,0],f:['','','']})
+const player=name=>({name,s:Array(games.length+1).fill(0),f:['','','']})
 const init={rev:0,people:'Бабушка Наташа|Дедушка Саша|Мама Наталья|Наташа|Папа Антон|Я|Маша|Света|Юля|Аня'.split('|').map(player),used:[],current:null}
 
 const key='family-new-year-v1:'+new URL('.',location.href).pathname
 function sync(op){
 try{
 let s=JSON.parse(localStorage.getItem(key)||JSON.stringify(init))
-for(const u of s.people)while(u.s.length<8)u.s.push(0)
+for(const u of s.people)while(u.s.length<=games.length)u.s.push(0)
 if(op&&rev!==s.rev){state=s;rev=s.rev;render();box.close();alert('Счёт изменился в другой вкладке. Повторите действие.');return false}
 if(op){
 let {type,i,k,v,names,f}=op
 let p=s.people,u=p[i],valid=(a,n)=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.length<=n)
-if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<8&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
+if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<=games.length&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
 else if(type==='names'&&valid(names,32)&&names.length>=p.length&&names.length<=100)names.forEach((name,j)=>{if(p[j])p[j].name=name;else p.push(player(name))})
 else if(type==='remove'&&u&&p.length>1){p.splice(i,1);s.used=[];s.current=null}
 else if(type==='facts'&&u&&valid(f,1500)&&f.length===3){f.forEach((x,j)=>{if(x!==u.f[j]){s.used=s.used.filter(a=>a!==3*i+j);if(s.current?.id===3*i+j)s.current=null}});u.f=f}
@@ -42,7 +42,7 @@ if(file.size>3000000)throw Error()
 let d=JSON.parse(await file.text())
 if(!Array.isArray(d.people)||!d.people.length||d.people.length>100)throw Error()
 let people=d.people.map(({name,s,f})=>{
-if(typeof name!=='string'||name.length>32||!Array.isArray(s)||![4,7,8].includes(s.length)||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
+if(typeof name!=='string'||name.length>32||!Array.isArray(s)||![4,7,8,9].includes(s.length)||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
 return {name,s,f}})
 let ids=people.flatMap(p=>p.f).flatMap((t,i)=>t?[i]:[])
 if(!Array.isArray(d.used)||!d.used.every(i=>ids.includes(i)))throw Error()
@@ -69,8 +69,8 @@ async function saveNames(){let names=[...box.querySelectorAll('input')].map(e=>e
 const missions='Добейся, чтобы этот человек произнёс слово «сосулька»|Уговори этого человека показать пингвина|Сделай с этим человеком селфи с серьёзными лицами|Пусть этот человек расскажет о самом странном подарке|Узнай, как этот человек назвал бы северного оленя|Попроси придумать новое имя Деду Морозу|Незаметно вызови этого человека на спор о том, фрукт ли помидор|Сделайте вместе сердечко руками|Добейся, чтобы этот человек подмигнул тебе|Узнай любимый новогодний фильм этого человека|Уговори этого человека сказать тост из трёх слов|Пусть этот человек покажет, как замерзает снеговик|Добейся, чтобы этот человек хлопнул в ладоши|Уговори этого человека поменяться с тобой местами на минуту|Получите вместе воображаемую премию за лучший салат|Пусть этот человек придумает рифму к слову «хлопушка»|Узнай, какой суперсилой этот человек хотел бы обладать|Попроси этого человека оценить ёлку как строгий критик|Уговори этого человека дать тебе пять|Пусть этот человек назовёт три белых предмета|Узнай, что этот человек попросил бы у золотой рыбки|Пусть этот человек нарисует в воздухе звезду|Добейся, чтобы этот человек сказал «С Новым годом!» до полуночи|Вместе изобразите бой курантов|Вызови этого человека на поединок в гляделки|Узнай, с кем этот человек полетел бы на Луну|Попроси этого человека угадать число от одного до десяти|Пусть этот человек вспомнит смешной случай из школы|Уговори этого человека станцевать сидя|Добейся, чтобы этот человек прошептал тебе что-нибудь|Узнай, что этот человек положил бы в капсулу времени|Пусть этот человек придумает рекламу мандарина'.split('|')
 let phrases=['Дед Мороз застрял в бане','Ёлка украшает папу','Снегурочка сушит снежинки феном','Олень везёт такси на санках','Бабушка ловит куранты сачком','Снежинка загорает на пляже','Хоровод вокруг кастрюли оливье','Сугроб проглотил лыжника']
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
-const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html','anti.html']
-const gameOrder=[0,3,2,1,5,4,6]
+const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html','anti.html','globe.html']
+const gameOrder=[0,3,2,1,5,4,7,6]
 function renderGames(){
  $('.cards').innerHTML=gameOrder.map(i=>'<a href="'+routes[i]+'">'+games[i]+'</a>').join('')
 }
@@ -80,7 +80,7 @@ function gameView(title,content){
 }
 function leaveGame(){$('.tools a').click()}
 let task,target,phrase,turn=0
-function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return ceremony();if(i===4)return tongueTwisters();if(i===5)return water();if(i===6)return antiQuiz();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return ceremony();if(i===4)return tongueTwisters();if(i===5)return water();if(i===6)return antiQuiz();if(i===7)return globeQuiz();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
 function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('#game .primary').disabled=true;setTimeout(()=>{if(turn!==id||!$("#game"))return
 if(k===1)phrase=pick(phrases,phrase)
@@ -431,4 +431,51 @@ function antiQuiz(){
   panel.querySelector('button').onclick=next
  }
  panel.querySelector('button').onclick=next
+}
+
+async function globeQuiz(){
+ const run=turn
+ gameView(games[7],'Загружаем вопросы…')
+ const mix=items=>{
+  const list=items.slice()
+  for(let i=list.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[list[i],list[j]]=[list[j],list[i]]
+  }
+  return list
+ }
+ let questions,photos
+ try{
+  [questions,photos]=await Promise.all(['questions','photos'].map(name=>fetch('globe/'+name+'.json?v=38').then(r=>r.json())))
+ }catch{
+  if(run===turn)gameView(games[7],'<button class="primary" onclick="start(7)">Загрузить ещё раз</button>')
+  return
+ }
+ if(run!==turn)return
+ const order=mix(questions.map((q,id)=>id))
+ let index=0,score=0
+ function display(){
+  const id=order[index],q=questions[id],pic=photos[id]
+  const header='<small>Вопрос '+(index+1)+' из '+order.length+'</small>'
+  const options=mix(q.options)
+  gameView(games[7],header+'<h3>'+esc(q.question)+'</h3><div class="countries">'+options.map(o=>'<button>'+esc(o)+'</button>').join('')+'</div>')
+  const image=new Image()
+  image.src='globe/'+(id+1)+'.jpg'
+  document.querySelectorAll('.countries button').forEach((btn,i)=>btn.onclick=()=>{
+   const right=options[i]===q.correctAnswer
+   if(right)score++
+   const last=index===order.length-1
+   const [source,author,license,link]=pic.credit
+   gameView(games[7],header+`
+    <div class="reveal-country" aria-live="polite">
+    <p>${right?'Верно!':'Ваш ответ — '+esc(options[i])+'. Правильный ответ'}</p>
+    <h3><img src="globe/${pic.flag}.png" alt="">${esc(q.correctAnswer)}</h3>
+    <figure><img src="${image.src}" alt="${esc(pic.caption)}">
+    <figcaption>${esc(pic.caption)} · <a target="_blank" rel="noopener" href="${esc(source)}">${esc(author)}</a> · <a target="_blank" rel="noopener" href="${esc(link)}">${esc(license)}</a></figcaption></figure>
+    ${last?'<p>Верных ответов — '+score+' из '+order.length+'</p>':''}
+    <button class="primary">${last?'Сыграть ещё раз':'Следующий вопрос'}</button></div>`)
+   $('.reveal-country button').onclick=()=>last?start(7):(++index,display())
+  })
+ }
+ display()
 }
