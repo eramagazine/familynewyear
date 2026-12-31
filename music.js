@@ -1,7 +1,7 @@
 const soundtrack=(()=>{
  const button=$('#music'), audio=new Audio(), pref=key+':mute'
  const originals=Array.from({length:5},(_,i)=>'music/'+i+'.mp3')
- let enabled=true,playingGame=!!$('#game'),tracks=[],index=0
+ let enabled=true,tracks=[],index=0
  try{enabled=localStorage.getItem(pref)!=='1'}catch{}
  audio.volume=.38
  function icon(){
@@ -11,7 +11,7 @@ const soundtrack=(()=>{
  }
  audio.onplay=audio.onpause=icon
  function update(){
-  if(!enabled||playingGame)audio.pause()
+  if(!enabled)audio.pause()
   else if(tracks.length&&audio.paused)audio.play().catch(icon)
   icon()
  }
@@ -40,5 +40,5 @@ const soundtrack=(()=>{
  })
  addEventListener('pageshow',e=>{if(e.persisted)resume()})
  resume()
- return {game(active){playingGame=active;update()}}
+ return {game:update}
 })()
