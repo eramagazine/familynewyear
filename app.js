@@ -1,5 +1,5 @@
 
-const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду','Антивикторина'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Кривой художник','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду','Антивикторина'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button>');render()}
 let state,rev=-1,busy=false
 const player=name=>({name,s:[0,0,0,0,0,0,0,0],f:['','','']})
@@ -60,7 +60,7 @@ if(!$('#board'))return;let p=state.people,n=Math.ceil(p.length/2)
 $('#board').innerHTML=[0,n].map(a=>'<section>'+p.slice(a,a+n).map((u,j)=>'<div class=row><span>'+esc(u.name)+'</span><div class=step><button aria-label="Убрать очко" onclick="point('+(a+j)+',0,-1)">−</button><strong>'+u.s.reduce((a,b)=>a+b)+'</strong><button aria-label="Добавить очко" onclick="point('+(a+j)+',0,1)">+</button></div></div>').join('')+'</section>').join('')}
 function show(title,html){box.innerHTML='<button aria-label="Закрыть" class=close onclick="box.close()">×</button><h2>'+title+'</h2>'+html;if(!box.open)box.showModal();box.scrollTop=0}
 function point(i,k,v){return sync({type:'point',i,k,v})}
-function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><div class="points"><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Угадай кто</th><th>Итоги</th><th>Скороговорки</th><th>Чистая вода</th><th>Антивикторина</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table></div><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
+function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><div class="points"><table><tr><th>Игрок</th><th>Общие</th>'+gameOrder.map(id=>'<th>'+games[id]+'</th>').join('')+'<th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+[0,...gameOrder.map(id=>id+1)].map(k=>'<td><button onclick="edit('+i+','+k+')">'+u.s[k]+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table></div><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
 function edit(i,k){let u=state.people[i];show(esc(u.name),'<p>'+(games[k-1]||'Общие очки')+'</p><input type=number min=-999 max=999 value="'+u.s[k]+'"><button onclick="details()">Назад</button><button class=primary onclick="savePoint('+i+','+k+')">Сохранить</button>')}
 async function savePoint(i,k){let v=$('input').valueAsNumber;if(!Number.isInteger(v)||Math.abs(v)>999)return alert('Введите целое число от −999 до 999');if(await point(i,k,v-state.people[i].s[k]))details()}
 function family(){show('Игроки',state.people.map((u,i)=>'<div class=line><input maxlength=32 value="'+esc(u.name)+'"><button onclick="removePlayer('+i+')">Удалить</button></div>').join('')+'<input maxlength=32 placeholder="Новый игрок"><button class=primary onclick="saveNames()">Сохранить</button>')}
@@ -70,8 +70,9 @@ const missions='Добейся, чтобы этот человек произн�
 let phrases=['Дед Мороз застрял в бане','Ёлка украшает папу','Снегурочка сушит снежинки феном','Олень везёт такси на санках','Бабушка ловит куранты сачком','Снежинка загорает на пляже','Хоровод вокруг кастрюли оливье','Сугроб проглотил лыжника']
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
 const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html','anti.html']
+const gameOrder=[0,3,2,1,5,4,6]
 function renderGames(){
- $('.cards').innerHTML=[3,0,1,2,4,5,6].map(i=>'<a href="'+routes[i]+'">'+games[i]+'</a>').join('')
+ $('.cards').innerHTML=gameOrder.map(i=>'<a href="'+routes[i]+'">'+games[i]+'</a>').join('')
 }
 function gameView(title,content){
  $('#game').innerHTML='<h2>'+esc(title)+'</h2>'+content
@@ -224,7 +225,12 @@ function present(){
  const {card:c,revealed,remaining}=session
  const n=deck.length-remaining.length
  const photo=c?.photo?'<figure><img src="boyarsky.jpg" alt="Михаил Боярский" style="width:145px;border-radius:10px"><figcaption><small><a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/File:Михаил_Боярский_2017.jpg">Пресс-служба Президента РФ, 2017</a> · <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>':''
- const content=c?'<small>Карточка '+n+' из '+deck.length+'</small><article>'+esc(c.text)+'</article>'+photo+(revealed?'<h2 id="answer">'+esc(c.name)+'</h2>':''):''
+ const content=c?'<small>Карточка '+n+' из '+deck.length+'</small><article>'+esc(c.text)+'</article>'+photo+(revealed?'<h2 id="answer">'+esc(c.name)+'</h2>':''):`
+  <div class="guess-rules">
+   <p>Угадайте, о ком этот факт, и запишите имя на бумаге. Формулировки не выдают пол. Осторожно, есть ловушки!</p>
+   <p>Узнали свою историю? Запишите своё имя и сделайте вид, что тоже гадаете.</p>
+   <p><strong>Победителей двое</strong> — тот, кого угадывали реже всех, и тот, кто чаще всех давал верный ответ.</p>
+  </div>`
  let action
  if(c&&!revealed)action='<button class="primary" id="reveal" onclick="revealName()">Узнать имя</button>'
  else if(!remaining.length)action='<p>Все карточки разыграны!</p><button class="primary" onclick="leaveGame()">Выйти из игры</button>'
