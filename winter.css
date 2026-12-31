@@ -142,3 +142,9 @@ main{min-height:100svh;display:grid;align-content:center}
 .paper h1{font-size:7vw}
 .cards a{min-height:90px;padding:14px}
 }
+.cards a:nth-child(7){background:#503b6d;color:#fff9e9;grid-column:1/-1;min-height:90px}
+@media(min-width:741px){.cards a{min-height:clamp(115px,20svh,185px)}}
+#game .anti{max-width:760px}
+.anti p{font-size:clamp(20px,2.2vw,28px);text-wrap:balance}
+.anti small{font-size:18px}
+#game .anti article{min-height:4em;display:grid;align-items:center}

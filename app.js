@@ -1,20 +1,20 @@
 
-const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду','Антивикторина'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button>');render()}
 let state,rev=-1,busy=false
-const player=name=>({name,s:[0,0,0,0,0,0,0],f:['','','']})
+const player=name=>({name,s:[0,0,0,0,0,0,0,0],f:['','','']})
 const init={rev:0,people:'Бабушка Наташа|Дедушка Саша|Мама Наталья|Наташа|Папа Антон|Я|Маша|Света|Юля|Аня'.split('|').map(player),used:[],current:null}
 
 const key='family-new-year-v1:'+new URL('.',location.href).pathname
 function sync(op){
 try{
 let s=JSON.parse(localStorage.getItem(key)||JSON.stringify(init))
-for(const u of s.people)while(u.s.length<7)u.s.push(0)
+for(const u of s.people)while(u.s.length<8)u.s.push(0)
 if(op&&rev!==s.rev){state=s;rev=s.rev;render();box.close();alert('Счёт изменился в другой вкладке. Повторите действие.');return false}
 if(op){
 let {type,i,k,v,names,f}=op
 let p=s.people,u=p[i],valid=(a,n)=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.length<=n)
-if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<7&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
+if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<8&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
 else if(type==='names'&&valid(names,32)&&names.length>=p.length&&names.length<=100)names.forEach((name,j)=>{if(p[j])p[j].name=name;else p.push(player(name))})
 else if(type==='remove'&&u&&p.length>1){p.splice(i,1);s.used=[];s.current=null}
 else if(type==='facts'&&u&&valid(f,1500)&&f.length===3){f.forEach((x,j)=>{if(x!==u.f[j]){s.used=s.used.filter(a=>a!==3*i+j);if(s.current?.id===3*i+j)s.current=null}});u.f=f}
@@ -42,7 +42,7 @@ if(file.size>3000000)throw Error()
 let d=JSON.parse(await file.text())
 if(!Array.isArray(d.people)||!d.people.length||d.people.length>100)throw Error()
 let people=d.people.map(({name,s,f})=>{
-if(typeof name!=='string'||name.length>32||!Array.isArray(s)||![4,7].includes(s.length)||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
+if(typeof name!=='string'||name.length>32||!Array.isArray(s)||![4,7,8].includes(s.length)||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
 return {name,s,f}})
 let ids=people.flatMap(p=>p.f).flatMap((t,i)=>t?[i]:[])
 if(!Array.isArray(d.used)||!d.used.every(i=>ids.includes(i)))throw Error()
@@ -60,7 +60,7 @@ if(!$('#board'))return;let p=state.people,n=Math.ceil(p.length/2)
 $('#board').innerHTML=[0,n].map(a=>'<section>'+p.slice(a,a+n).map((u,j)=>'<div class=row><span>'+esc(u.name)+'</span><div class=step><button aria-label="Убрать очко" onclick="point('+(a+j)+',0,-1)">−</button><strong>'+u.s.reduce((a,b)=>a+b)+'</strong><button aria-label="Добавить очко" onclick="point('+(a+j)+',0,1)">+</button></div></div>').join('')+'</section>').join('')}
 function show(title,html){box.innerHTML='<button aria-label="Закрыть" class=close onclick="box.close()">×</button><h2>'+title+'</h2>'+html;if(!box.open)box.showModal();box.scrollTop=0}
 function point(i,k,v){return sync({type:'point',i,k,v})}
-function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><div class="points"><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Угадай кто</th><th>Итоги</th><th>Скороговорки</th><th>Чистая вода</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table></div><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
+function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><div class="points"><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Угадай кто</th><th>Итоги</th><th>Скороговорки</th><th>Чистая вода</th><th>Антивикторина</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table></div><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
 function edit(i,k){let u=state.people[i];show(esc(u.name),'<p>'+(games[k-1]||'Общие очки')+'</p><input type=number min=-999 max=999 value="'+u.s[k]+'"><button onclick="details()">Назад</button><button class=primary onclick="savePoint('+i+','+k+')">Сохранить</button>')}
 async function savePoint(i,k){let v=$('input').valueAsNumber;if(!Number.isInteger(v)||Math.abs(v)>999)return alert('Введите целое число от −999 до 999');if(await point(i,k,v-state.people[i].s[k]))details()}
 function family(){show('Игроки',state.people.map((u,i)=>'<div class=line><input maxlength=32 value="'+esc(u.name)+'"><button onclick="removePlayer('+i+')">Удалить</button></div>').join('')+'<input maxlength=32 placeholder="Новый игрок"><button class=primary onclick="saveNames()">Сохранить</button>')}
@@ -69,7 +69,7 @@ async function saveNames(){let names=[...box.querySelectorAll('input')].map(e=>e
 const missions='Добейся, чтобы этот человек произнёс слово «сосулька»|Уговори этого человека показать пингвина|Сделай с этим человеком селфи с серьёзными лицами|Пусть этот человек расскажет о самом странном подарке|Узнай, как этот человек назвал бы северного оленя|Попроси придумать новое имя Деду Морозу|Незаметно вызови этого человека на спор о том, фрукт ли помидор|Сделайте вместе сердечко руками|Добейся, чтобы этот человек подмигнул тебе|Узнай любимый новогодний фильм этого человека|Уговори этого человека сказать тост из трёх слов|Пусть этот человек покажет, как замерзает снеговик|Добейся, чтобы этот человек хлопнул в ладоши|Уговори этого человека поменяться с тобой местами на минуту|Получите вместе воображаемую премию за лучший салат|Пусть этот человек придумает рифму к слову «хлопушка»|Узнай, какой суперсилой этот человек хотел бы обладать|Попроси этого человека оценить ёлку как строгий критик|Уговори этого человека дать тебе пять|Пусть этот человек назовёт три белых предмета|Узнай, что этот человек попросил бы у золотой рыбки|Пусть этот человек нарисует в воздухе звезду|Добейся, чтобы этот человек сказал «С Новым годом!» до полуночи|Вместе изобразите бой курантов|Вызови этого человека на поединок в гляделки|Узнай, с кем этот человек полетел бы на Луну|Попроси этого человека угадать число от одного до десяти|Пусть этот человек вспомнит смешной случай из школы|Уговори этого человека станцевать сидя|Добейся, чтобы этот человек прошептал тебе что-нибудь|Узнай, что этот человек положил бы в капсулу времени|Пусть этот человек придумает рекламу мандарина'.split('|')
 let phrases=['Дед Мороз застрял в бане','Ёлка украшает папу','Снегурочка сушит снежинки феном','Олень везёт такси на санках','Бабушка ловит куранты сачком','Снежинка загорает на пляже','Хоровод вокруг кастрюли оливье','Сугроб проглотил лыжника']
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
-const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html']
+const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html','anti.html']
 function renderGames(){
  $('.cards').innerHTML=games.map((g,i)=>'<a href="'+routes[i]+'">'+g+'</a>').join('')
 }
@@ -79,7 +79,7 @@ function gameView(title,content){
 }
 function leaveGame(){$('.tools a').click()}
 let task,target,phrase,turn=0
-function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return newspaper();if(i===4)return tongueTwisters();if(i===5)return water();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return newspaper();if(i===4)return tongueTwisters();if(i===5)return water();if(i===6)return antiQuiz();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
 function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('#game .primary').disabled=true;setTimeout(()=>{if(turn!==id||!$("#game"))return
 if(k===1)phrase=pick(phrases,phrase)
@@ -317,4 +317,64 @@ function water(){
  }
  next.onclick=()=>{if(++i===questions.length)return leaveGame();updateQuestion()}
  updateQuestion()
+}
+
+const antiQuestions=[
+ 'Какого цвета молоко?',
+ 'Что даёт корова, когда её доят?',
+ 'Сколько дней в неделе?',
+ 'Что надевают на ноги перед ботинками?',
+ 'Кто говорит «мяу»?',
+ 'Как зовут внучку Деда Мороза?',
+ 'Чем чистят зубы?',
+ 'Сколько колёс у обычного велосипеда?',
+ 'Какого цвета спелая клубника?',
+ 'Где живут рыбы?',
+ 'Что показывает термометр?',
+ 'Кто написал «Сказку о рыбаке и рыбке»?',
+ 'На чём сидят за обеденным столом?',
+ 'Как называется первый месяц года?',
+ 'Чем пахнет мандарин?',
+ 'Сколько будет два плюс два?',
+ 'Какой овощ заставляет плакать, когда его режут?',
+ 'Кто носит домик на спине и оставляет слизистый след?',
+ 'Что открывают ключом?',
+ 'На какой планете мы живём?',
+ 'Как называется детёныш собаки?',
+ 'Чем едят суп?',
+ 'Какой день идёт после пятницы?',
+ 'Что мы расчёсываем расчёской?',
+ 'Какого цвета снег?',
+ 'Сколько лап у паука?',
+ 'Какая птица кукарекает по утрам?',
+ 'Куда кладут письмо перед отправкой по почте?',
+ 'Чем дышат под водой рыбы?',
+ 'Что надевают на руки зимой?',
+ 'Как называется столица России?',
+ 'Кто делает мёд?',
+ 'Во что превращается лёд, когда тает?',
+ 'Сколько минут в одном часе?',
+ 'Как зовут деревянного мальчика с золотым ключиком?',
+ 'Какой сигнал светофора запрещает движение?',
+ 'Чем забивают гвозди?',
+ 'Какой фрукт упал на голову Ньютону по легенде?',
+ 'Кто в сказке потерял хрустальную туфельку?',
+ 'Как называется замёрзшая вода?',
+ 'Какой прибор будит нас по утрам?',
+ 'Что у слона вместо обычного носа?',
+ 'Сколько углов у треугольника?',
+ 'Какое дерево наряжают на Новый год?',
+ 'Что говорят имениннику в день рождения?'
+]
+function antiQuiz(){
+ const pool=antiQuestions.slice()
+ gameView(games[6],'<div class="story anti"><p>Отвечай быстро, уверенно и неправильно! Любой ответ допустим, кроме верного. Замешкался, повторился или сказал правду — выбываешь.</p><button class="primary">Начать</button></div>')
+ const panel=$('.anti')
+ function next(){
+  if(!pool.length)return antiQuiz()
+  const [question]=pool.splice(Math.floor(Math.random()*pool.length),1)
+  panel.innerHTML='<small>Вопрос '+(antiQuestions.length-pool.length)+' из '+antiQuestions.length+'</small><article aria-live="polite">'+esc(question)+'</article><button class="primary">'+(pool.length?'Далее':'Сыграть ещё')+'</button>'
+  panel.querySelector('button').onclick=next
+ }
+ panel.querySelector('button').onclick=next
 }
