@@ -101,7 +101,7 @@ for(let el of document.querySelectorAll('.man')){
 
 if($('#door')){
  const door=$('#door')
- const preload=fetch('team.html?v=cast33',{signal}).then(async r=>{
+ const preload=fetch('team.html?v=blink35',{signal}).then(async r=>{
   if(!r.ok)return null
   const page=new DOMParser().parseFromString(await r.text(),'text/html')
   page.querySelectorAll(".actor img").forEach(img=>{const preload=new Image();preload.src=img.getAttribute("src")})
@@ -121,14 +121,13 @@ if($('#door')){
   bindBack()
   $('.skip').remove()
   land.after(yard)
+  addBlinks(yard)
   $('#play').onclick=()=>navigate('games.html')
-  const wall=page.querySelector('.house')
-  wall.style.backgroundImage=$('.house').style.backgroundImage
   const outgoing=document.createElement('div')
   outgoing.className='outgoing'
   outgoing.inert=true
   for(const node of [...land.children])if(node.id!=='green')outgoing.append(node)
-  land.prepend(wall,outgoing)
+  land.prepend(outgoing)
   document.body.className='team entering'
   if(!reduced){
    const timing={duration:780,easing:'cubic-bezier(.42,0,.2,1)',fill:'both'}
@@ -156,6 +155,7 @@ function mount(){
  else soundtrack.game(false)
  if($('.cards'))renderGames()
 
+ addBlinks(document)
  winter(active.signal)
  for(const link of document.querySelectorAll('.skip,.cards a')){
   link.onclick=e=>{
@@ -201,3 +201,25 @@ async function navigate(path,pop=false){
 }
 addEventListener('popstate',()=>navigate(location.href,true))
 mount()
+
+// Eye centres and lid radii in each collage's 800-unit coordinate system.
+function addBlinks(root){
+ const faces={
+  fairies:[533.33, [320,102,12,6,20,348,114,10,6,23,'#efa27f'],[445,118,12,6,-15,478,105,12,6,-17,'#d58c75']],
+  grandpa:[1200,[353,313,22,8,2,432,323,23,8,9,'#d78e72']],
+  dance:[1066.67,[235,295,18,10,-8,307,270,17,10,-19,'#af7866']],
+  skaters:[533.33,[129,90,10,6,-23,163,78,9,5,-11,'#ebaa93'],[637,81,10,7,5,673,86,10,7,10,'#ed997c']],
+  sled:[408.43,[105,86,10,5,-19,135,74,9,5,-22,'#daa084'],[214,82,12,5,-7,248,78,12,5,0,'#dfa98b'],[359,65,11,5,-5,387,64,6,4,0,'#dc9c7d']]
+ }
+ let n=0
+ for(const [name,[height,...people]] of Object.entries(faces)){
+  const actor=root.querySelector('.actor.'+name)
+  if(!actor || actor.querySelector('svg'))continue
+  const lids=people.map(([x,y,w,h,a,X,Y,W,H,A,color])=>{
+   const eye=(cx,cy,rx,ry,angle)=>`<g transform="translate(${cx} ${cy}) rotate(${angle}) scale(${rx} ${ry})"><g class="lid"><ellipse rx="1" ry="1" fill="${color}"/><path d="M-1 0 Q0 1 1 0 Q0 .38 -1 0" fill="#502d28"/></g></g>`
+   n++
+   return `<g style="--period:${3.2+n*.22}s;--phase:-${n*.61}s">${eye(x,y,w,h,a)}${eye(X,Y,W,H,A)}</g>`
+  }).join('')
+  actor.insertAdjacentHTML('beforeend',`<svg aria-hidden="true" class="eyes" viewBox="0 0 800 ${height}" preserveAspectRatio="xMidYMax meet">${lids}</svg>`)
+ }
+}

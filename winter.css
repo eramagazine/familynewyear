@@ -56,7 +56,7 @@ main{min-height:100svh;display:grid;align-content:center}
 .tools a{position:absolute;left:54px;background:#fff9e9;border-radius:24px;padding:0 16px;font-weight:bold;text-decoration:none;color:inherit;box-shadow:0 3px 8px #1114;font-size:14px}
 .home,.team{overflow:hidden}
 .team .land{height:28svh;background:#eff5fa}
-.team .house{inset:0 0 4%;border-radius:0 0 24px 24px}
+
 .team #green{height:150%}
 .games-page main{padding-top:74px}
 @media(max-height:520px){#yard{gap:3svh}}
@@ -103,7 +103,7 @@ main{min-height:100svh;display:grid;align-content:center}
 @media(min-width:741px){.games-page main:has(#game[data-game="2"]){padding-block:clamp(112px,16svh,180px) 20px}}
 .land h1 span{display:block;transform:translateY(.105em)}
 .team.entering .land{height:100svh;overflow:hidden}
-.team.entering .land>.house{height:26.88svh;bottom:auto}
+
 .team.entering #green{height:42%}
 .team.entering #yard{position:absolute;inset:28svh 0 auto;background:#eff5fa}
 .outgoing{position:absolute;inset:0;background:linear-gradient(#101e40,#455782 55%,#c89bad 81%,#bccfe4 81%,#eff5fa)}
@@ -164,7 +164,7 @@ main{min-height:100svh;display:grid;align-content:center}
 @keyframes glide{from{transform:translateX(-5%) rotate(-1deg)}to{transform:translateX(5%) rotate(1deg)}}
 .lane{position:absolute;inset:58% 2% 0;--size:min(36vw,48svh);--time:20s}
 .sled{bottom:4%;height:96%;width:var(--size);animation:ride var(--time) -5s linear infinite}
-.sled img{animation:faceWay var(--time) -5s step-end infinite}
+.sled img,.sled .eyes{animation:faceWay var(--time) -5s step-end infinite}
 .ruts{position:absolute;bottom:5%;left:0;right:0;height:6px;border-block:1.5px solid #97b5cf99;filter:drop-shadow(0 2px 0 white);animation:tracks var(--time) -5s linear infinite}
 @keyframes ride{
  0%,2%,98%,100%{left:0}
@@ -214,3 +214,6 @@ body:has(#game[data-game="3"]){background:radial-gradient(ellipse at 50% 45%,#24
  .cast .fairies{left:3%;width:45%}
  .cast .skaters{left:51%;width:45%}
 }
+.eyes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink var(--period) var(--phase) infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
