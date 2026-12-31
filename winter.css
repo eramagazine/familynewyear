@@ -38,14 +38,14 @@ body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:#eff5fa;
 .down g{transform:scale(1.2,.09);opacity:0}
 .mound{transform:scaleY(0);transform-origin:50% 98%;transition:transform .26s .37s}
 .down .mound{transform:scaleY(1)}
-#yard{height:65svh;display:grid;align-content:center;gap:8svh;justify-items:center}
-.slots{width:92%;display:grid;grid-template-columns:repeat(8,1fr);gap:3vw}
-.slots i{background:#d6e2ec;height:min(14vw,23svh);border-radius:5px}
-#play{background:#164a3e;color:white;border-radius:40px;padding:16px 38px;font-size:20px}
-#play:after{content:'';display:inline-block;width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-4px) rotate(45deg);margin-left:18px}
+
+
+
+
+
 main{min-height:100svh;display:grid;align-content:center}
 .cards a:before{content:none}.cards a{text-align:center}.cards a:last-child{color:#372614}
-@media(max-aspect-ratio:4/5){.house{inset:0 6% 16%;background-size:auto,auto,350px}.land h1{font-size:7.3vw;top:33%}#door{width:32%;height:min(56vw,40%)}.stairs{width:55%}.man,.man.right{width:29vw;left:15%}.man.right{left:85%}.slots{grid-template-columns:repeat(4,1fr)}.slots i{height:17svh}#yard{gap:5svh}#score{font-size:14px;padding:11px 17px}}
+@media(max-aspect-ratio:4/5){.house{inset:0 6% 16%;background-size:auto,auto,350px}.land h1{font-size:7.3vw;top:33%}#door{width:32%;height:min(56vw,40%)}.stairs{width:55%}.man,.man.right{width:29vw;left:15%}.man.right{left:85%}#yard{gap:5svh}#score{font-size:14px;padding:11px 17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #music{position:fixed;z-index:9;left:3vw;top:3vh;border-radius:50%;background:#fff9e9;box-shadow:0 3px 8px #1114;display:grid;place-items:center;width:44px;height:44px}
 #music.on .cross,#music:not(.on) .waves{display:none}
@@ -55,12 +55,12 @@ main{min-height:100svh;display:grid;align-content:center}
 .tools #score,.tools #music,.tools a{position:static;height:44px;pointer-events:auto;display:grid;place-items:center;padding-block:0}
 .tools a{position:absolute;left:54px;background:#fff9e9;border-radius:24px;padding:0 16px;font-weight:bold;text-decoration:none;color:inherit;box-shadow:0 3px 8px #1114;font-size:14px}
 .home,.team{overflow:hidden}
-.team .land{height:35svh;background:#eff5fa}
+.team .land{height:28svh;background:#eff5fa}
 .team .house{inset:0 0 4%;border-radius:0 0 24px 24px}
-.team #green{height:120%}
+.team #green{height:150%}
 .games-page main{padding-top:74px}
 @media(max-height:520px){#yard{gap:3svh}}
-.team #yard{overflow:clip}.team .slots i{background:#c9d9e7}
+.team #yard{overflow:clip}
 :is(.home,.entering) .land h1{
  left:50%;transform:translate(-50%,-50%);width:max-content;
  font-size:min(4vw,5.4svh);
@@ -103,14 +103,14 @@ main{min-height:100svh;display:grid;align-content:center}
 @media(min-width:741px){.games-page main:has(#game[data-game="2"]){padding-block:clamp(112px,16svh,180px) 20px}}
 .land h1 span{display:block;transform:translateY(.105em)}
 .team.entering .land{height:100svh;overflow:hidden}
-.team.entering .land>.house{height:33.6svh;bottom:auto}
+.team.entering .land>.house{height:26.88svh;bottom:auto}
 .team.entering #green{height:42%}
-.team.entering #yard{position:absolute;inset:35svh 0 auto;background:#eff5fa}
+.team.entering #yard{position:absolute;inset:28svh 0 auto;background:#eff5fa}
 .outgoing{position:absolute;inset:0;background:linear-gradient(#101e40,#455782 55%,#c89bad 81%,#bccfe4 81%,#eff5fa)}
 .entering .outgoing .house{inset:0 15% 15%;border-radius:0}
 @media(max-aspect-ratio:4/5){.entering .outgoing .house{inset:0 6% 16%}}
-.team .slots i.filled{background:none;min-width:0}
-.slots img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+
+
 .cards a:nth-child(3){background:#f5cc72;color:#422c1f}
 .cards a:nth-child(4){background:#883344}
 .cards a:nth-child(5){background:#f3e5d4;color:#842039}
@@ -148,3 +148,42 @@ main{min-height:100svh;display:grid;align-content:center}
 .anti p{font-size:clamp(20px,2.2vw,28px);text-wrap:balance}
 .anti small{font-size:18px}
 #game .anti article{min-height:4em;display:grid;align-items:center}
+.team #yard{position:relative;height:72svh;overflow:hidden}
+#play{position:absolute;bottom:2.5svh;left:50%;transform:translateX(-50%);padding:11px 32px;border-radius:32px;background:#164a3e;color:#fff9e9;font-size:16px;box-shadow:0 4px 10px #132f4440}
+.cast{position:absolute;inset:0 0 calc(5svh + 42px)}
+.actor{position:absolute;transform-origin:center 96%}
+.actor img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 3px 1px #16375621)}
+.actor:before{content:"";position:absolute;inset:auto 16% -2% 16%;height:7%;border-radius:50%;background:#6389ac38;filter:blur(4px)}
+.star{left:1%;width:14%;height:50%;bottom:42%;animation:sway 4.5s ease-in-out infinite alternate}
+.grandpa{left:15%;width:15%;height:54%;bottom:43%;animation:sway 2.8s -2s ease-in-out infinite alternate-reverse}
+.fairies{left:30%;width:27%;height:47%;bottom:49%;animation:floatUp 4.4s ease-in-out infinite}
+.skaters{left:58%;width:24%;height:48%;bottom:43%;animation:glide 5s ease-in-out infinite alternate}
+.dance{left:84%;width:16%;height:51%;bottom:42%;animation:sway 1.7s ease-in-out infinite alternate;transform-origin:32% bottom}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+@keyframes floatUp{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3%) rotate(1deg)}}
+@keyframes glide{from{transform:translateX(-5%) rotate(-1deg)}to{transform:translateX(5%) rotate(1deg)}}
+.lane{position:absolute;inset:58% 2% 0;--size:min(36vw,48svh);--time:20s}
+.sled{bottom:4%;height:96%;width:var(--size);animation:ride var(--time) -5s linear infinite}
+.sled img{animation:faceWay var(--time) -5s step-end infinite}
+.ruts{position:absolute;bottom:5%;left:0;right:0;height:6px;border-block:1.5px solid #97b5cf99;filter:drop-shadow(0 2px 0 white);animation:tracks var(--time) -5s linear infinite}
+@keyframes ride{
+ 0%,2%,98%,100%{left:0}
+ 48%,52%{left:calc(100% - var(--size))}
+}
+@keyframes faceWay{0%,99%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes tracks{
+ 0%,2%{clip-path:inset(0 100% 0 0);opacity:0}
+ 10%,44%,60%,94%{opacity:1}
+ 48%,49%{clip-path:inset(0 var(--size) 0 0);opacity:0}
+ 50%,52%{clip-path:inset(0 0 0 100%);opacity:0}
+ 98%,100%{clip-path:inset(0 0 0 var(--size));opacity:0}
+}
+@media(max-aspect-ratio:1/1){
+ .star,.grandpa,.dance{bottom:65%;height:33%;width:31%}
+ .star{left:2%}.grandpa{left:34%}.dance{left:66%}
+ .fairies,.skaters{height:30%;bottom:34%;width:45%}
+ .fairies{left:3%}.skaters{left:51%}
+ .lane{top:67%;--size:min(59vw,35svh);--time:13s}
+}
+@media(max-height:510px){#play{bottom:1svh;padding:8px 26px;font-size:14px}.cast{bottom:40px}}
+@media(prefers-reduced-motion:reduce){.sled{left:calc(50% - var(--size)/2)}.ruts{display:none}}

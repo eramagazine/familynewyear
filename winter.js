@@ -101,10 +101,10 @@ for(let el of document.querySelectorAll('.man')){
 
 if($('#door')){
  const door=$('#door')
- const preload=fetch('team.html?v=slide30',{signal}).then(async r=>{
+ const preload=fetch('team.html?v=cast33',{signal}).then(async r=>{
   if(!r.ok)return null
   const page=new DOMParser().parseFromString(await r.text(),'text/html')
-  portraits(page)
+  page.querySelectorAll(".actor img").forEach(img=>{const preload=new Image();preload.src=img.getAttribute("src")})
   return page
  }).catch(()=>null)
  door.onclick=async()=>{
@@ -132,8 +132,8 @@ if($('#door')){
   document.body.className='team entering'
   if(!reduced){
    const timing={duration:780,easing:'cubic-bezier(.42,0,.2,1)',fill:'both'}
-   const move=outgoing.animate([{transform:'translateY(0)'},{transform:'translateY(-65svh)'}],timing)
-   yard.animate([{transform:'translateY(65svh)'},{transform:'translateY(0)'}],timing)
+   const move=outgoing.animate([{transform:'translateY(0)'},{transform:'translateY(-72svh)'}],timing)
+   yard.animate([{transform:'translateY(72svh)'},{transform:'translateY(0)'}],timing)
    outgoing.animate([{opacity:1,offset:0},{opacity:1,offset:.34},{opacity:0}],timing)
    await move.finished.catch(()=>{})
   }
@@ -144,14 +144,6 @@ if($('#door')){
 if($('#play'))$('#play').onclick=()=>navigate('games.html')
 }
 
-function portraits(root){
- root.querySelectorAll('.slots i').forEach((slot,i)=>{
-  const img=new Image()
-  img.alt='Персонаж '+(i+1)
-  img.onload=()=>{slot.replaceChildren(img);slot.classList.add('filled')}
-  img.src=new URL('characters/'+(i+1)+'.png',location.href).href
- })
-}
 const fallen=new Set()
 let active,revision=0
 function mount(){
@@ -163,7 +155,7 @@ function mount(){
  if(game)start(Number(game.dataset.game))
  else soundtrack.game(false)
  if($('.cards'))renderGames()
- portraits(document)
+
  winter(active.signal)
  for(const link of document.querySelectorAll('.skip,.cards a')){
   link.onclick=e=>{
