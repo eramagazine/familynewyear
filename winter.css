@@ -111,3 +111,34 @@ main{min-height:100svh;display:grid;align-content:center}
 @media(max-aspect-ratio:4/5){.entering .outgoing .house{inset:0 6% 16%}}
 .team .slots i.filled{background:none;min-width:0}
 .slots img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.cards a:nth-child(3){background:#f5cc72;color:#422c1f}
+.cards a:nth-child(4){background:#883344}
+.cards a:nth-child(5){background:#f3e5d4;color:#842039}
+.cards a:nth-child(6){background:#214d73;color:#fff9e9}
+.points{overflow:auto}.points table{min-width:620px}
+.points :is(th,td):first-child{position:sticky;left:0;background:#fffaf0;min-width:86px}
+#game[data-game="3"]{width:100%}
+.paper{background:#fff6e3;color:#31271f;text-align:left;padding:clamp(15px,3vw,40px);border:1px solid #c7b694;box-shadow:0 6px 24px #48353220}
+.edition,.banner{display:flex;align-items:center;text-transform:uppercase;font-size:clamp(10px,1.3vw,15px)}
+.edition{justify-content:space-between;padding-bottom:9px;border-bottom:4px double}
+.paper h1{text-align:center;max-width:none;color:#80242a;font:700 clamp(24px,6.8vw,82px)/1.1 Georgia,serif;margin:16px auto}
+.banner{gap:14px;justify-content:center;font-weight:bold}
+.banner:before,.banner:after{content:'';flex:1;border-top:4px double}
+.winners{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;border-bottom:4px double}
+.winners section{padding:18px 16px;border-top:1px solid #957c57}
+.winners section:nth-child(3n+2){border-inline:1px solid #957c57}
+.winners h2{color:#80242a;font:bold clamp(24px,2.4vw,32px) Georgia,serif;margin:3px 0 12px}
+.medal{width:29px;float:right;color:#902f30}
+.winners p{font-size:18px;margin:6px 0;text-wrap:pretty}
+.winners .extra{font:italic 17px/1.4 Georgia,serif}
+.verses{padding:0;list-style:none;counter-reset:verse;text-align:left}
+.verses li{display:flex;gap:.6em;color:#92243d;font-weight:bold;font-size:clamp(21px,3vw,34px);line-height:1.32;padding:18px 0;border-top:1px solid #b9c9cc;overflow-wrap:anywhere}
+.verses li:before{counter-increment:verse;content:counter(verse);color:#637882}
+#game[data-game="5"] .story{max-width:780px}
+#game[data-game="5"] article{min-height:4em;display:grid;align-items:center}
+#game[data-game="5"] small{font-size:18px}
+@media(max-width:850px){
+.winners{display:block}.winners section:nth-child(n){border-inline:none;padding-inline:0}
+.paper h1{font-size:7vw}
+.cards a{min-height:90px;padding:14px}
+}

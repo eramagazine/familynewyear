@@ -1,19 +1,20 @@
 
-const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Угадай кто'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),box=$('dialog'),games=['Секретные агенты','Испорченный телефон','Угадай кто','Итоги года — 2026', 'Скороговорки', 'Вывести на чистую воду'],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function scores(){show('Счёт игры','<div class=board id=board></div><button onclick="details()">По играм</button>');render()}
 let state,rev=-1,busy=false
-const player=name=>({name,s:[0,0,0,0],f:['','','']})
+const player=name=>({name,s:[0,0,0,0,0,0,0],f:['','','']})
 const init={rev:0,people:'Бабушка Наташа|Дедушка Саша|Мама Наталья|Наташа|Папа Антон|Я|Маша|Света|Юля|Аня'.split('|').map(player),used:[],current:null}
 
 const key='family-new-year-v1:'+new URL('.',location.href).pathname
 function sync(op){
 try{
 let s=JSON.parse(localStorage.getItem(key)||JSON.stringify(init))
+for(const u of s.people)while(u.s.length<7)u.s.push(0)
 if(op&&rev!==s.rev){state=s;rev=s.rev;render();box.close();alert('Счёт изменился в другой вкладке. Повторите действие.');return false}
 if(op){
 let {type,i,k,v,names,f}=op
 let p=s.people,u=p[i],valid=(a,n)=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.length<=n)
-if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<4&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
+if(type==='point'&&u&&Number.isInteger(k)&&k>=0&&k<7&&Number.isSafeInteger(v)&&Math.abs(v)<100000)u.s[k]+=v
 else if(type==='names'&&valid(names,32)&&names.length>=p.length&&names.length<=100)names.forEach((name,j)=>{if(p[j])p[j].name=name;else p.push(player(name))})
 else if(type==='remove'&&u&&p.length>1){p.splice(i,1);s.used=[];s.current=null}
 else if(type==='facts'&&u&&valid(f,1500)&&f.length===3){f.forEach((x,j)=>{if(x!==u.f[j]){s.used=s.used.filter(a=>a!==3*i+j);if(s.current?.id===3*i+j)s.current=null}});u.f=f}
@@ -41,7 +42,7 @@ if(file.size>3000000)throw Error()
 let d=JSON.parse(await file.text())
 if(!Array.isArray(d.people)||!d.people.length||d.people.length>100)throw Error()
 let people=d.people.map(({name,s,f})=>{
-if(typeof name!=='string'||name.length>32||!Array.isArray(s)||s.length!==4||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
+if(typeof name!=='string'||name.length>32||!Array.isArray(s)||![4,7].includes(s.length)||!s.every(Number.isSafeInteger)||!Array.isArray(f)||f.length!==3||!f.every(t=>typeof t==='string'&&t.length<=1500))throw Error()
 return {name,s,f}})
 let ids=people.flatMap(p=>p.f).flatMap((t,i)=>t?[i]:[])
 if(!Array.isArray(d.used)||!d.used.every(i=>ids.includes(i)))throw Error()
@@ -59,7 +60,7 @@ if(!$('#board'))return;let p=state.people,n=Math.ceil(p.length/2)
 $('#board').innerHTML=[0,n].map(a=>'<section>'+p.slice(a,a+n).map((u,j)=>'<div class=row><span>'+esc(u.name)+'</span><div class=step><button aria-label="Убрать очко" onclick="point('+(a+j)+',0,-1)">−</button><strong>'+u.s.reduce((a,b)=>a+b)+'</strong><button aria-label="Добавить очко" onclick="point('+(a+j)+',0,1)">+</button></div></div>').join('')+'</section>').join('')}
 function show(title,html){box.innerHTML='<button aria-label="Закрыть" class=close onclick="box.close()">×</button><h2>'+title+'</h2>'+html;if(!box.open)box.showModal();box.scrollTop=0}
 function point(i,k,v){return sync({type:'point',i,k,v})}
-function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Угадай кто</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
+function details(){show('Очки по играм','<small>Нажмите на число, чтобы изменить счёт</small><div class="points"><table><tr><th>Игрок</th><th>Общие</th><th>Агенты</th><th>Телефон</th><th>Угадай кто</th><th>Итоги</th><th>Скороговорки</th><th>Чистая вода</th><th>Σ</th></tr>'+state.people.map((u,i)=>'<tr><td>'+esc(u.name)+'</td>'+u.s.map((v,k)=>'<td><button onclick="edit('+i+','+k+')">'+v+'</button></td>').join('')+'<th>'+u.s.reduce((a,b)=>a+b)+'</th></tr>').join('')+'</table></div><button onclick="family()">Изменить состав</button><button onclick="transfer()">Перенос игры</button>')}
 function edit(i,k){let u=state.people[i];show(esc(u.name),'<p>'+(games[k-1]||'Общие очки')+'</p><input type=number min=-999 max=999 value="'+u.s[k]+'"><button onclick="details()">Назад</button><button class=primary onclick="savePoint('+i+','+k+')">Сохранить</button>')}
 async function savePoint(i,k){let v=$('input').valueAsNumber;if(!Number.isInteger(v)||Math.abs(v)>999)return alert('Введите целое число от −999 до 999');if(await point(i,k,v-state.people[i].s[k]))details()}
 function family(){show('Игроки',state.people.map((u,i)=>'<div class=line><input maxlength=32 value="'+esc(u.name)+'"><button onclick="removePlayer('+i+')">Удалить</button></div>').join('')+'<input maxlength=32 placeholder="Новый игрок"><button class=primary onclick="saveNames()">Сохранить</button>')}
@@ -68,7 +69,7 @@ async function saveNames(){let names=[...box.querySelectorAll('input')].map(e=>e
 const missions='Добейся, чтобы этот человек произнёс слово «сосулька»|Уговори этого человека показать пингвина|Сделай с этим человеком селфи с серьёзными лицами|Пусть этот человек расскажет о самом странном подарке|Узнай, как этот человек назвал бы северного оленя|Попроси придумать новое имя Деду Морозу|Незаметно вызови этого человека на спор о том, фрукт ли помидор|Сделайте вместе сердечко руками|Добейся, чтобы этот человек подмигнул тебе|Узнай любимый новогодний фильм этого человека|Уговори этого человека сказать тост из трёх слов|Пусть этот человек покажет, как замерзает снеговик|Добейся, чтобы этот человек хлопнул в ладоши|Уговори этого человека поменяться с тобой местами на минуту|Получите вместе воображаемую премию за лучший салат|Пусть этот человек придумает рифму к слову «хлопушка»|Узнай, какой суперсилой этот человек хотел бы обладать|Попроси этого человека оценить ёлку как строгий критик|Уговори этого человека дать тебе пять|Пусть этот человек назовёт три белых предмета|Узнай, что этот человек попросил бы у золотой рыбки|Пусть этот человек нарисует в воздухе звезду|Добейся, чтобы этот человек сказал «С Новым годом!» до полуночи|Вместе изобразите бой курантов|Вызови этого человека на поединок в гляделки|Узнай, с кем этот человек полетел бы на Луну|Попроси этого человека угадать число от одного до десяти|Пусть этот человек вспомнит смешной случай из школы|Уговори этого человека станцевать сидя|Добейся, чтобы этот человек прошептал тебе что-нибудь|Узнай, что этот человек положил бы в капсулу времени|Пусть этот человек придумает рекламу мандарина'.split('|')
 let phrases=['Дед Мороз застрял в бане','Ёлка украшает папу','Снегурочка сушит снежинки феном','Олень везёт такси на санках','Бабушка ловит куранты сачком','Снежинка загорает на пляже','Хоровод вокруг кастрюли оливье','Сугроб проглотил лыжника']
 for(let a of ['Дед Мороз','Кот в валенках','Снеговик','Пряничный человечек','Пингвин','Дедушка','Белый медведь','Заяц в очках','Северный олень','Дракон'])for(let b of ['едет на ёлке с горки','ловит рыбу в салате','спит в подарочной коробке','катается на коньках по кухне','делает селфи с Луной','прячет мандарины в носки','печёт блины на утюге','выгуливает снежок на поводке','летит на пробке от шампанского','играет на гитаре в сугробе','строит иглу из конфет','чистит зубы сосулькой','застрял в дымоходе','дарит роботу варежки','катается на пылесосе'])phrases.push(a+' '+b)
-const routes=['agents.html','phone.html','ugaday-kto.html']
+const routes=['agents.html','phone.html','ugaday-kto.html','itogi.html', 'skorogovorki.html', 'voda.html']
 function renderGames(){
  $('.cards').innerHTML=games.map((g,i)=>'<a href="'+routes[i]+'">'+g+'</a>').join('')
 }
@@ -78,7 +79,7 @@ function gameView(title,content){
 }
 function leaveGame(){$('.tools a').click()}
 let task,target,phrase,turn=0
-function start(i){if(!state&&i!==2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
+function start(i){if(!state&&i<2)return sync();soundtrack.game(true);turn++;if(i===2)return facts();if(i===3)return newspaper();if(i===4)return tongueTwisters();if(i===5)return water();gameView(games[i],'<p>'+(i?'Запомните фразу и нарисуйте её на бумаге.':'Запомните задание, затем выберите, кому оно достанется.')+'</p><div class=wheel></div><button class=primary onclick="spin('+i+')">Крутить '+(i?'фразу':'задание')+'</button>')}
 function pick(arr,prev){let list=arr.filter(x=>x!==prev);return list[Math.floor(Math.random()*list.length)]||arr[0]}
 function spin(k){let id=++turn;$('.wheel').classList.add('spin');$('#game .primary').disabled=true;setTimeout(()=>{if(turn!==id||!$("#game"))return
 if(k===1)phrase=pick(phrases,phrase)
@@ -243,4 +244,77 @@ function revealName(){
  if(!session?.card||session.revealed)return
  session.revealed=true
  present()
+}
+
+const awards=[
+ ['Бабушка','За хранение семейных традиций, заботу и создание домашнего уюта.','За кулинарные шедевры, дачные достижения и безграничное терпение.'],
+ ['Дедушка','За хозяйственную доблесть и звание мастера на все руки.','За рыболовные достижения и выдающуюся житейскую мудрость.'],
+ ['Мама','За неиссякаемую инициативность и самый эффектный угольный загар года.','За организацию семейных мероприятий, энергию и генерацию идей.'],
+ ['Папа','За покорение Поднебесной, многочисленные визиты к карелам и готовность прийти на помощь каждому.'],
+ ['Маша','За марафон бессонных ночей, запуск собственного проекта, создание сообщества и покорение музыкальной индустрии.'],
+ ['Аня','За самую белоснежную и ровную улыбку года.'],
+ ['Юля','За вступление в эпоху шестнадцатилетия и абсолютное чемпионство по экранному времени.'],
+ ['Света','За покорение должности главного бухгалтера и освоение псковских земель.'],
+ ['Багира','За рекордное потребление запеканки, рыболовные успехи и безграничную преданность мячикам.']
+]
+function newspaper(){
+ const medal='<svg class="medal" viewBox="0 0 48 60" aria-hidden="true"><path fill="currentColor" d="M11 28L4 58L15 51L21 59L26 30L29 59L35 51L46 58L37 28Z"/><circle cx="24" cy="21" r="20" fill="#eaca81" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="21" r="16" stroke="currentColor" fill="none"/><path fill="currentColor" d="M24 8L27 17L37 17L29 23L32 33L24 27L16 33L19 23L11 17L21 17Z"/></svg>'
+ $('#game').innerHTML='<div class="paper"><div class="edition"><b>Дом Жулинских</b><span>Новогодний выпуск</span></div><h1>'+games[3]+'</h1><div class="banner">Семейные награды</div><div class="winners">'+awards.map(([name,reason,extra])=>'<section>'+medal+'<h2>'+name+'</h2><p>'+reason+'</p>'+(extra?'<p class="extra">'+extra+'</p>':'')+'</section>').join('')+'</div></div>'
+}
+function tongueTwisters(){
+ gameView(games[4],'<p>Прочитайте вслух без единой ошибки.</p><ol class="verses"><li>Еду я по выбоинам, из выбоин не выеду я.</li><li>Возле дома холм с кулями, выйду на холм, куль поправлю, куль поправлю, куль возьму.</li><li>Ложечка изгибовыгибистая с подвыподвертом.</li></ol>')
+}
+const questions=[
+ 'Часто ли вы подслушиваете чужие разговоры?',
+ 'Бывает ли, что вы притворяетесь спящим, чтобы ничего не делать?',
+ 'Скрываете ли вы от близких стоимость своих покупок?',
+ 'Репетируете ли вы свои аргументы перед зеркалом?',
+ 'Танцуете ли вы перед зеркалом, когда никто не видит?',
+ 'Проверяете ли вы социальные сети бывших?',
+ 'Бывает ли, что вы отменяете планы, чтобы остаться дома?',
+ 'Считаете ли вы себя неотразимым человеком?',
+ 'Приходилось ли вам флиртовать ради собственной выгоды?',
+ 'Поёте ли вы в душе, представляя себя звездой мировой величины?',
+ 'Часто ли вы даёте советы, которым сами не следуете?',
+ 'Мечтаете ли вы о богатом поклоннике?',
+ 'Любите ли вы командовать окружающими?',
+ 'Приходилось ли вам притворяться, что вы не заметили знакомого на улице?',
+ 'Считаете ли вы себя тайным гением?',
+ 'Бывает ли, что вы читаете чужую переписку через плечо?',
+ 'Способны ли вы потратить всю зарплату за один день?',
+ 'Приходилось ли вам смеяться над шуткой, которую вы не поняли?',
+ 'Любите ли вы быть в центре внимания?',
+ 'Случается ли вам придумывать оправдания для опозданий прямо по дороге?',
+ 'Готовы ли вы раскрыть чужой секрет за миллион рублей?',
+ 'Случается ли вам разговаривать с бытовой техникой?',
+ 'Приходилось ли вам влюбляться в нескольких человек одновременно?',
+ 'Часто ли вы устраиваете драму на пустом месте?',
+ 'Хотели бы вы хотя бы на неделю поменяться жизнью с кем-то из присутствующих?',
+ 'Приходилось ли вам делать вид, что вы очень заняты, хотя это не так?',
+ 'Часто ли вы бываете в состоянии алкогольного опьянения?',
+ 'Правда ли, что вас можно назвать главным тусовщиком нашей компании?',
+ 'Готовы ли вы выйти замуж или жениться ради гражданства другой страны?',
+ 'Есть ли у вас тайный поклонник среди присутствующих?',
+ 'Случалось ли вам после вечеринки восстанавливать хронологию событий по чужим рассказам?',
+ 'Есть ли у вас истории, которые лучше никогда не рассказывать за семейным столом?',
+ 'Приходилось ли вам дарить кому-то подарок, который изначально подарили вам?',
+ 'Любите ли вы, когда вас ревнуют?',
+ 'Умеете ли вы виртуозно перекладывать ответственность на других?',
+ 'Приходилось ли вам вести переговоры со своей совестью?',
+ 'Умеете ли вы манипулировать близкими с помощью жалобного взгляда?',
+ 'Приходилось ли вам тайком съедать чужую еду?',
+ 'Ведёте ли вы двойную жизнь, о которой никто не подозревает?',
+ 'Любите ли вы свою вторую половинку?'
+]
+function water(){
+ let i=0
+ gameView(games[5],'<div class="story"><div aria-live="polite"><small></small><article></article></div><button class="primary">Далее</button></div>')
+ const panel=$('#game .story'),next=panel.querySelector('button')
+ function updateQuestion(){
+  panel.querySelector('small').textContent='Вопрос '+(i+1)+' из '+questions.length
+  panel.querySelector('article').textContent=questions[i]
+  next.textContent=i===questions.length-1?'Завершить':'Далее'
+ }
+ next.onclick=()=>{if(++i===questions.length)return leaveGame();updateQuestion()}
+ updateQuestion()
 }
